@@ -1,0 +1,1 @@
+"""Deterministic warehouse benchmark generator."""

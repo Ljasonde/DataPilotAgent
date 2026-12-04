@@ -1,0 +1,1014 @@
+[
+  {
+    "is_mock": false,
+    "question": {
+      "question_id": "GDW-052",
+      "db_id": "gamedw",
+      "question": "每类活动全期曝光、报名、完成人日以及报名到完成转化率各是多少？先按活动日去重再跨日汇总。",
+      "gold_tables": [
+        "dwd_activity_participate"
+      ],
+      "gold_sql": "WITH daily AS (SELECT activity,day,COUNT(DISTINCT user_id) AS e,\n        COUNT(DISTINCT CASE WHEN joined=1 THEN user_id END) AS j,COUNT(DISTINCT CASE WHEN completed=1 THEN user_id END) AS f\n        FROM dwd_activity_participate GROUP BY activity,day), totals AS\n        (SELECT activity,SUM(e) AS e,SUM(j) AS j,SUM(f) AS f FROM daily GROUP BY activity)\n        SELECT activity,e,j,f,1.0*f/NULLIF(j,0) FROM totals",
+      "difficulty": "L3_window_cte",
+      "tags": [
+        "CTE",
+        "漏斗"
+      ]
+    },
+    "trace": {
+      "question_id": "GDW-052",
+      "question": "每类活动全期曝光、报名、完成人日以及报名到完成转化率各是多少？先按活动日去重再跨日汇总。",
+      "strategy_name": "DataPilot_Full",
+      "retrieved_tables": [
+        {
+          "table_name": "dws_activity_funnel_daily",
+          "bm25_score": 39.11517065964397,
+          "dense_score": 0.6716341972351074,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": 0.977540135383606,
+          "added_by_graph": false,
+          "final_score": 1.0
+        },
+        {
+          "table_name": "dwd_activity_participate",
+          "bm25_score": 25.673441892786734,
+          "dense_score": 0.563126802444458,
+          "rrf_score": 0.030621785881252923,
+          "rerank_score": 0.9013011455535889,
+          "added_by_graph": false,
+          "final_score": 0.8965930663528503
+        },
+        {
+          "table_name": "dws_abtest_exposure_daily",
+          "bm25_score": 5.161982790878367,
+          "dense_score": 0.6347514390945435,
+          "rrf_score": 0.030621785881252923,
+          "rerank_score": 0.7425910830497742,
+          "added_by_graph": false,
+          "final_score": 0.8396767489775654
+        },
+        {
+          "table_name": "dwd_user_daily_login",
+          "bm25_score": 11.758617236585613,
+          "dense_score": 0.5950201153755188,
+          "rrf_score": 0.031746031746031744,
+          "rerank_score": 0.0342203713953495,
+          "added_by_graph": false,
+          "final_score": 0.625140147825716
+        },
+        {
+          "table_name": "ads_channel_ltv_report",
+          "bm25_score": 8.228086883741122,
+          "dense_score": 0.5762388706207275,
+          "rrf_score": 0.03076923076923077,
+          "rerank_score": 0.05556398630142212,
+          "added_by_graph": false,
+          "final_score": 0.5984764944778023
+        },
+        {
+          "table_name": "dwd_user_profile",
+          "bm25_score": 0.0,
+          "dense_score": 0.45895087718963623,
+          "rrf_score": 0,
+          "rerank_score": 0,
+          "added_by_graph": true,
+          "final_score": 0
+        }
+      ],
+      "matched_metrics": [],
+      "steps": [
+        {
+          "attempt": 1,
+          "sql": "WITH daily AS (\n  SELECT\n    activity,\n    day,\n    COUNT(DISTINCT CASE WHEN exposed = 1 THEN user_id END) AS exposed_users,\n    COUNT(DISTINCT CASE WHEN joined = 1 THEN user_id END) AS joined_users,\n    COUNT(DISTINCT CASE WHEN completed = 1 THEN user_id END) AS completed_users\n  FROM dwd_activity_participate\n  GROUP BY activity, day\n)\nSELECT\n  activity,\n  SUM(exposed_users) AS total_exposed_person_days,\n  SUM(joined_users) AS total_joined_person_days,\n  SUM(completed_users) AS total_completed_person_days,\n  1.0 * SUM(completed_users) / NULLIF(SUM(joined_users), 0) AS join_to_complete_rate\nFROM daily\nGROUP BY activity\nORDER BY activity",
+          "guard_result": {
+            "is_safe": false,
+            "blocked_reason": "EXPLAIN_ERROR: no such column: exposed",
+            "parsed_tables": [
+              "dwd_activity_participate"
+            ],
+            "parsed_columns": [
+              "activity",
+              "completed",
+              "completed_users",
+              "day",
+              "exposed",
+              "exposed_users",
+              "joined",
+              "joined_users",
+              "user_id"
+            ],
+            "explain_ok": false,
+            "explain_plan": [],
+            "normalized_sql": "WITH daily AS (SELECT activity, day, COUNT(DISTINCT CASE WHEN exposed = 1 THEN user_id END) AS exposed_users, COUNT(DISTINCT CASE WHEN joined = 1 THEN user_id END) AS joined_users, COUNT(DISTINCT CASE WHEN completed = 1 THEN user_id END) AS completed_users FROM dwd_activity_participate GROUP BY activity, day) SELECT activity, SUM(exposed_users) AS total_exposed_person_days, SUM(joined_users) AS total_joined_person_days, SUM(completed_users) AS total_completed_person_days, 1.0 * SUM(completed_users) / NULLIF(SUM(joined_users), 0) AS join_to_complete_rate FROM daily GROUP BY activity ORDER BY activity"
+          },
+          "exec_ok": false,
+          "error_type": "EXPLAIN_ERROR",
+          "error_message": "EXPLAIN_ERROR: no such column: exposed",
+          "row_count": 0,
+          "latency_ms": 3.9638999733142555
+        },
+        {
+          "attempt": 2,
+          "sql": "WITH daily AS (SELECT activity, day, COUNT(DISTINCT user_id) AS exposed_users, COUNT(DISTINCT CASE WHEN joined = 1 THEN user_id END) AS joined_users, COUNT(DISTINCT CASE WHEN completed = 1 THEN user_id END) AS completed_users FROM dwd_activity_participate GROUP BY activity, day) SELECT activity, SUM(exposed_users) AS total_exposed_person_days, SUM(joined_users) AS total_joined_person_days, SUM(completed_users) AS total_completed_person_days, 1.0 * SUM(completed_users) / NULLIF(SUM(joined_users), 0) AS join_to_complete_rate FROM daily GROUP BY activity ORDER BY activity",
+          "guard_result": {
+            "is_safe": true,
+            "blocked_reason": null,
+            "parsed_tables": [
+              "dwd_activity_participate"
+            ],
+            "parsed_columns": [
+              "activity",
+              "completed",
+              "completed_users",
+              "day",
+              "exposed_users",
+              "joined",
+              "joined_users",
+              "user_id"
+            ],
+            "explain_ok": true,
+            "explain_plan": [
+              "CO-ROUTINE daily",
+              "SCAN dwd_activity_participate",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR count(DISTINCT)",
+              "USE TEMP B-TREE FOR count(DISTINCT)",
+              "USE TEMP B-TREE FOR count(DISTINCT)",
+              "SCAN daily",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ],
+            "normalized_sql": "WITH daily AS (SELECT activity, day, COUNT(DISTINCT user_id) AS exposed_users, COUNT(DISTINCT CASE WHEN joined = 1 THEN user_id END) AS joined_users, COUNT(DISTINCT CASE WHEN completed = 1 THEN user_id END) AS completed_users FROM dwd_activity_participate GROUP BY activity, day) SELECT activity, SUM(exposed_users) AS total_exposed_person_days, SUM(joined_users) AS total_joined_person_days, SUM(completed_users) AS total_completed_person_days, 1.0 * SUM(completed_users) / NULLIF(SUM(joined_users), 0) AS join_to_complete_rate FROM daily GROUP BY activity ORDER BY activity"
+          },
+          "exec_ok": true,
+          "error_type": null,
+          "error_message": null,
+          "row_count": 3,
+          "latency_ms": 815.0791000225581
+        }
+      ],
+      "final_sql": "WITH daily AS (SELECT activity, day, COUNT(DISTINCT user_id) AS exposed_users, COUNT(DISTINCT CASE WHEN joined = 1 THEN user_id END) AS joined_users, COUNT(DISTINCT CASE WHEN completed = 1 THEN user_id END) AS completed_users FROM dwd_activity_participate GROUP BY activity, day) SELECT activity, SUM(exposed_users) AS total_exposed_person_days, SUM(joined_users) AS total_joined_person_days, SUM(completed_users) AS total_completed_person_days, 1.0 * SUM(completed_users) / NULLIF(SUM(joined_users), 0) AS join_to_complete_rate FROM daily GROUP BY activity ORDER BY activity",
+      "final_ok": true,
+      "total_tokens": 3559,
+      "total_latency_ms": 1670.7174999755807
+    },
+    "equiv": {
+      "strict_ex": true,
+      "relaxed_ex": true,
+      "gold_ok": true,
+      "pred_ok": true,
+      "order_sensitive": false,
+      "gold_row_count": 3,
+      "pred_row_count": 3,
+      "reason": "exact_match"
+    }
+  },
+  {
+    "is_mock": false,
+    "question": {
+      "question_id": "GDW-001",
+      "db_id": "gamedw",
+      "question": "各操作系统各有多少注册玩家？",
+      "gold_tables": [
+        "ods_user_register_log"
+      ],
+      "gold_sql": "SELECT os, COUNT(*) FROM ods_user_register_log GROUP BY os",
+      "difficulty": "L1_single_table",
+      "tags": [
+        "分组"
+      ]
+    },
+    "trace": {
+      "question_id": "GDW-001",
+      "question": "各操作系统各有多少注册玩家？",
+      "strategy_name": "DataPilot_Full",
+      "retrieved_tables": [
+        {
+          "table_name": "ods_user_register_log",
+          "bm25_score": 10.823098068427791,
+          "dense_score": 0.5510789752006531,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": 0.09641751646995544,
+          "added_by_graph": false,
+          "final_score": 1.0
+        },
+        {
+          "table_name": "dwd_user_profile",
+          "bm25_score": 10.721952808322277,
+          "dense_score": 0.5491131544113159,
+          "rrf_score": 0.03225806451612903,
+          "rerank_score": 0.03293900936841965,
+          "added_by_graph": false,
+          "final_score": 0.7499152691691974
+        },
+        {
+          "table_name": "dws_user_daily_metrics",
+          "bm25_score": 3.569531247670484,
+          "dense_score": 0.49933990836143494,
+          "rrf_score": 0.03149801587301587,
+          "rerank_score": 0.013925932347774506,
+          "added_by_graph": false,
+          "final_score": 0.6528342164732104
+        },
+        {
+          "table_name": "dwd_pvp_match_detail",
+          "bm25_score": 7.458438349578399,
+          "dense_score": 0.49284839630126953,
+          "rrf_score": 0.03125763125763126,
+          "rerank_score": 0.0011185536859557033,
+          "added_by_graph": false,
+          "final_score": 0.5974497816721657
+        },
+        {
+          "table_name": "dws_retention_cohort_base",
+          "bm25_score": 2.2359327219662632,
+          "dense_score": 0.4322971701622009,
+          "rrf_score": 0.02900988017658188,
+          "rerank_score": 0.018945127725601196,
+          "added_by_graph": false,
+          "final_score": 0.5793599946847549
+        },
+        {
+          "table_name": "dwd_channel_attribution",
+          "bm25_score": 2.1605179410970656,
+          "dense_score": 0.39972788095474243,
+          "rrf_score": 0.014705882352941176,
+          "rerank_score": 0,
+          "added_by_graph": true,
+          "final_score": 0.014705882352941176
+        },
+        {
+          "table_name": "ads_channel_ltv_report",
+          "bm25_score": 2.2479801789628824,
+          "dense_score": 0.4057491421699524,
+          "rrf_score": 0.015151515151515152,
+          "rerank_score": 0.002969436813145876,
+          "added_by_graph": true,
+          "final_score": 0.010538201169004342
+        }
+      ],
+      "matched_metrics": [],
+      "steps": [
+        {
+          "attempt": 1,
+          "sql": "SELECT os, COUNT(DISTINCT user_id) AS reg_users FROM ods_user_register_log GROUP BY os ORDER BY reg_users DESC",
+          "guard_result": {
+            "is_safe": true,
+            "blocked_reason": null,
+            "parsed_tables": [
+              "ods_user_register_log"
+            ],
+            "parsed_columns": [
+              "os",
+              "user_id"
+            ],
+            "explain_ok": true,
+            "explain_plan": [
+              "SCAN ods_user_register_log",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            "normalized_sql": "SELECT os, COUNT(DISTINCT user_id) AS reg_users FROM ods_user_register_log GROUP BY os ORDER BY reg_users DESC"
+          },
+          "exec_ok": true,
+          "error_type": null,
+          "error_message": null,
+          "row_count": 3,
+          "latency_ms": 5.435900005977601
+        }
+      ],
+      "final_sql": "SELECT os, COUNT(DISTINCT user_id) AS reg_users FROM ods_user_register_log GROUP BY os ORDER BY reg_users DESC",
+      "final_ok": true,
+      "total_tokens": 1556,
+      "total_latency_ms": 629.9894000403583
+    },
+    "equiv": {
+      "strict_ex": true,
+      "relaxed_ex": true,
+      "gold_ok": true,
+      "pred_ok": true,
+      "order_sensitive": false,
+      "gold_row_count": 3,
+      "pred_row_count": 3,
+      "reason": "exact_match"
+    }
+  },
+  {
+    "is_mock": false,
+    "question": {
+      "question_id": "GDW-002",
+      "db_id": "gamedw",
+      "question": "哪三个自然日的登录会话最多？并列时先列较早日期，给出日期和会话数。",
+      "gold_tables": [
+        "ods_user_login_log"
+      ],
+      "gold_sql": "SELECT day,COUNT(*) AS n FROM ods_user_login_log GROUP BY day ORDER BY n DESC,day LIMIT 3",
+      "difficulty": "L1_single_table",
+      "tags": [
+        "排序"
+      ]
+    },
+    "trace": {
+      "question_id": "GDW-002",
+      "question": "哪三个自然日的登录会话最多？并列时先列较早日期，给出日期和会话数。",
+      "strategy_name": "DataPilot_Full",
+      "retrieved_tables": [
+        {
+          "table_name": "ods_user_login_log",
+          "bm25_score": 20.807096709358376,
+          "dense_score": 0.5135964155197144,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": 0.5782848000526428,
+          "added_by_graph": false,
+          "final_score": 1.0
+        },
+        {
+          "table_name": "dwd_user_daily_login",
+          "bm25_score": 18.906326655947524,
+          "dense_score": 0.4706282913684845,
+          "rrf_score": 0.03225806451612903,
+          "rerank_score": 0.2860984802246094,
+          "added_by_graph": false,
+          "final_score": 0.8040264572157991
+        },
+        {
+          "table_name": "dwd_guild_member_snapshot",
+          "bm25_score": 9.795491326220382,
+          "dense_score": 0.4383658170700073,
+          "rrf_score": 0.03125763125763126,
+          "rerank_score": 0.005150117911398411,
+          "added_by_graph": false,
+          "final_score": 0.5979050329969973
+        },
+        {
+          "table_name": "ods_guild_event_log",
+          "bm25_score": 5.0120169048793,
+          "dense_score": 0.4511103332042694,
+          "rrf_score": 0.030798389007344232,
+          "rerank_score": 0.020249301567673683,
+          "added_by_graph": false,
+          "final_score": 0.5905404083606374
+        },
+        {
+          "table_name": "dws_guild_weekly_rank",
+          "bm25_score": 8.374702608361499,
+          "dense_score": 0.4240119159221649,
+          "rrf_score": 0.030776515151515152,
+          "rerank_score": 0.009671175852417946,
+          "added_by_graph": false,
+          "final_score": 0.5833474107194023
+        }
+      ],
+      "matched_metrics": [],
+      "steps": [
+        {
+          "attempt": 1,
+          "sql": "SELECT day, SUM(sessions) AS total_sessions FROM dwd_user_daily_login GROUP BY day ORDER BY total_sessions DESC, day ASC LIMIT 3",
+          "guard_result": {
+            "is_safe": true,
+            "blocked_reason": null,
+            "parsed_tables": [
+              "dwd_user_daily_login"
+            ],
+            "parsed_columns": [
+              "day",
+              "sessions"
+            ],
+            "explain_ok": true,
+            "explain_plan": [
+              "SCAN dwd_user_daily_login",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            "normalized_sql": "SELECT day, SUM(sessions) AS total_sessions FROM dwd_user_daily_login GROUP BY day ORDER BY total_sessions DESC, day ASC LIMIT 3"
+          },
+          "exec_ok": true,
+          "error_type": null,
+          "error_message": null,
+          "row_count": 3,
+          "latency_ms": 9.442600014153868
+        }
+      ],
+      "final_sql": "SELECT day, SUM(sessions) AS total_sessions FROM dwd_user_daily_login GROUP BY day ORDER BY total_sessions DESC, day ASC LIMIT 3",
+      "final_ok": true,
+      "total_tokens": 1154,
+      "total_latency_ms": 785.318800015375
+    },
+    "equiv": {
+      "strict_ex": true,
+      "relaxed_ex": true,
+      "gold_ok": true,
+      "pred_ok": true,
+      "order_sensitive": true,
+      "gold_row_count": 3,
+      "pred_row_count": 3,
+      "reason": "exact_match"
+    }
+  },
+  {
+    "is_mock": false,
+    "question": {
+      "question_id": "GDW-003",
+      "db_id": "gamedw",
+      "question": "各充值面额的支付失败订单各有多少笔？",
+      "gold_tables": [
+        "ods_payment_order_log"
+      ],
+      "gold_sql": "SELECT amount,COUNT(*) FROM ods_payment_order_log WHERE pay_status='FAILED' GROUP BY amount",
+      "difficulty": "L1_single_table",
+      "tags": [
+        "支付"
+      ]
+    },
+    "trace": {
+      "question_id": "GDW-003",
+      "question": "各充值面额的支付失败订单各有多少笔？",
+      "strategy_name": "DataPilot_Full",
+      "retrieved_tables": [
+        {
+          "table_name": "ods_payment_order_log",
+          "bm25_score": 15.491117865522156,
+          "dense_score": 0.595714807510376,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": 0.8226062655448914,
+          "added_by_graph": false,
+          "final_score": 1.0
+        },
+        {
+          "table_name": "dwd_payment_detail",
+          "bm25_score": 9.228069526350858,
+          "dense_score": 0.5558545589447021,
+          "rrf_score": 0.03225806451612903,
+          "rerank_score": 0.024554166942834854,
+          "added_by_graph": false,
+          "final_score": 0.6409406970382608
+        },
+        {
+          "table_name": "dws_user_daily_metrics",
+          "bm25_score": 4.623544907474411,
+          "dense_score": 0.4638911783695221,
+          "rrf_score": 0.03125,
+          "rerank_score": 0.02781107649207115,
+          "added_by_graph": false,
+          "final_score": 0.6051715134164344
+        },
+        {
+          "table_name": "ods_refund_log",
+          "bm25_score": 4.286265065314606,
+          "dense_score": 0.4548284411430359,
+          "rrf_score": 0.03076923076923077,
+          "rerank_score": 0.00598888797685504,
+          "added_by_graph": false,
+          "final_score": 0.5781661839608483
+        },
+        {
+          "table_name": "ads_kpi_daily_overview",
+          "bm25_score": 2.039217089179863,
+          "dense_score": 0.47724542021751404,
+          "rrf_score": 0.03057889822595705,
+          "rerank_score": 0.0007263964507728815,
+          "added_by_graph": false,
+          "final_score": 0.5689117850078536
+        },
+        {
+          "table_name": "dwd_user_profile",
+          "bm25_score": 0.0,
+          "dense_score": 0.29939645528793335,
+          "rrf_score": 0,
+          "rerank_score": 0,
+          "added_by_graph": true,
+          "final_score": 0
+        },
+        {
+          "table_name": "dwd_channel_attribution",
+          "bm25_score": 0.0,
+          "dense_score": 0.33561480045318604,
+          "rrf_score": 0,
+          "rerank_score": 0,
+          "added_by_graph": true,
+          "final_score": 0
+        }
+      ],
+      "matched_metrics": [],
+      "steps": [
+        {
+          "attempt": 1,
+          "sql": "SELECT amount, COUNT(*) AS failed_order_count FROM ods_payment_order_log WHERE pay_status <> 'SUCCESS' GROUP BY amount ORDER BY amount",
+          "guard_result": {
+            "is_safe": true,
+            "blocked_reason": null,
+            "parsed_tables": [
+              "ods_payment_order_log"
+            ],
+            "parsed_columns": [
+              "amount",
+              "pay_status"
+            ],
+            "explain_ok": true,
+            "explain_plan": [
+              "SCAN ods_payment_order_log",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ],
+            "normalized_sql": "SELECT amount, COUNT(*) AS failed_order_count FROM ods_payment_order_log WHERE pay_status <> 'SUCCESS' GROUP BY amount ORDER BY amount"
+          },
+          "exec_ok": true,
+          "error_type": null,
+          "error_message": null,
+          "row_count": 7,
+          "latency_ms": 4.107400018256158
+        }
+      ],
+      "final_sql": "SELECT amount, COUNT(*) AS failed_order_count FROM ods_payment_order_log WHERE pay_status <> 'SUCCESS' GROUP BY amount ORDER BY amount",
+      "final_ok": true,
+      "total_tokens": 1652,
+      "total_latency_ms": 821.8966000131331
+    },
+    "equiv": {
+      "strict_ex": true,
+      "relaxed_ex": true,
+      "gold_ok": true,
+      "pred_ok": true,
+      "order_sensitive": false,
+      "gold_row_count": 7,
+      "pred_row_count": 7,
+      "reason": "exact_match"
+    }
+  },
+  {
+    "is_mock": false,
+    "question": {
+      "question_id": "GDW-004",
+      "db_id": "gamedw",
+      "question": "按退款发生月统计实际退回金额。",
+      "gold_tables": [
+        "ods_refund_log"
+      ],
+      "gold_sql": "SELECT substr(day,1,7),SUM(refund) FROM ods_refund_log GROUP BY substr(day,1,7)",
+      "difficulty": "L1_single_table",
+      "tags": [
+        "退款"
+      ]
+    },
+    "trace": {
+      "question_id": "GDW-004",
+      "question": "按退款发生月统计实际退回金额。",
+      "strategy_name": "DataPilot_Full",
+      "retrieved_tables": [
+        {
+          "table_name": "ods_refund_log",
+          "bm25_score": 7.673096850889028,
+          "dense_score": 0.5290826559066772,
+          "rrf_score": 0.03252247488101534,
+          "rerank_score": 0.12460076808929443,
+          "added_by_graph": false,
+          "final_score": 1.0
+        },
+        {
+          "table_name": "dwd_payment_detail",
+          "bm25_score": 9.31286705691683,
+          "dense_score": 0.5233480930328369,
+          "rrf_score": 0.03252247488101534,
+          "rerank_score": 0.05223850533366203,
+          "added_by_graph": false,
+          "final_score": 0.7966740389499471
+        },
+        {
+          "table_name": "dws_abtest_exposure_daily",
+          "bm25_score": 3.0609549326248824,
+          "dense_score": 0.42399513721466064,
+          "rrf_score": 0.031009615384615385,
+          "rerank_score": 0.0037610463332384825,
+          "added_by_graph": false,
+          "final_score": 0.6038510703020724
+        },
+        {
+          "table_name": "dws_channel_daily_roi",
+          "bm25_score": 3.157184058331243,
+          "dense_score": 0.36701035499572754,
+          "rrf_score": 0.030158730158730156,
+          "rerank_score": 0.0007084665121510625,
+          "added_by_graph": false,
+          "final_score": 0.5634347459371177
+        },
+        {
+          "table_name": "ads_economy_inflation_daily",
+          "bm25_score": 2.233917187101915,
+          "dense_score": 0.3597622513771057,
+          "rrf_score": 0.029273504273504274,
+          "rerank_score": 0.0015799461398273706,
+          "added_by_graph": false,
+          "final_score": 0.5327593926954984
+        },
+        {
+          "table_name": "dwd_user_profile",
+          "bm25_score": 0.0,
+          "dense_score": 0.27146095037460327,
+          "rrf_score": 0,
+          "rerank_score": 0,
+          "added_by_graph": true,
+          "final_score": 0
+        },
+        {
+          "table_name": "dws_user_daily_metrics",
+          "bm25_score": 0.0,
+          "dense_score": 0.38363999128341675,
+          "rrf_score": 0.014705882352941176,
+          "rerank_score": 0,
+          "added_by_graph": true,
+          "final_score": 0.014705882352941176
+        }
+      ],
+      "matched_metrics": [],
+      "steps": [
+        {
+          "attempt": 1,
+          "sql": "SELECT SUBSTRING(day, 1, 7) AS refund_month, SUM(refund) AS total_refund FROM ods_refund_log GROUP BY SUBSTRING(day, 1, 7) ORDER BY refund_month",
+          "guard_result": {
+            "is_safe": true,
+            "blocked_reason": null,
+            "parsed_tables": [
+              "ods_refund_log"
+            ],
+            "parsed_columns": [
+              "day",
+              "refund"
+            ],
+            "explain_ok": true,
+            "explain_plan": [
+              "SCAN ods_refund_log",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ],
+            "normalized_sql": "SELECT SUBSTRING(day, 1, 7) AS refund_month, SUM(refund) AS total_refund FROM ods_refund_log GROUP BY SUBSTRING(day, 1, 7) ORDER BY refund_month"
+          },
+          "exec_ok": true,
+          "error_type": null,
+          "error_message": null,
+          "row_count": 3,
+          "latency_ms": 3.57659999281168
+        }
+      ],
+      "final_sql": "SELECT SUBSTRING(day, 1, 7) AS refund_month, SUM(refund) AS total_refund FROM ods_refund_log GROUP BY SUBSTRING(day, 1, 7) ORDER BY refund_month",
+      "final_ok": true,
+      "total_tokens": 1640,
+      "total_latency_ms": 798.6607999773696
+    },
+    "equiv": {
+      "strict_ex": true,
+      "relaxed_ex": true,
+      "gold_ok": true,
+      "pred_ok": true,
+      "order_sensitive": false,
+      "gold_row_count": 3,
+      "pred_row_count": 3,
+      "reason": "exact_match"
+    }
+  },
+  {
+    "is_mock": false,
+    "question": {
+      "question_id": "GDW-005",
+      "db_id": "gamedw",
+      "question": "各道具有多少玩家至少消耗过一次？",
+      "gold_tables": [
+        "dwd_item_consume_detail"
+      ],
+      "gold_sql": "SELECT item,COUNT(DISTINCT user_id) FROM dwd_item_consume_detail GROUP BY item",
+      "difficulty": "L1_single_table",
+      "tags": [
+        "去重"
+      ]
+    },
+    "trace": {
+      "question_id": "GDW-005",
+      "question": "各道具有多少玩家至少消耗过一次？",
+      "strategy_name": "DataPilot_Full",
+      "retrieved_tables": [
+        {
+          "table_name": "dwd_item_consume_detail",
+          "bm25_score": 4.270839329632336,
+          "dense_score": 0.5871217250823975,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": 0.27892258763313293,
+          "added_by_graph": false,
+          "final_score": 1.0
+        },
+        {
+          "table_name": "ods_item_flow_log",
+          "bm25_score": 3.0395099217687904,
+          "dense_score": 0.5087666511535645,
+          "rrf_score": 0.0315136476426799,
+          "rerank_score": 0.04417179152369499,
+          "added_by_graph": false,
+          "final_score": 0.6596151192495097
+        },
+        {
+          "table_name": "ads_economy_inflation_daily",
+          "bm25_score": 2.7260557418941533,
+          "dense_score": 0.48968106508255005,
+          "rrf_score": 0.03055037313432836,
+          "rerank_score": 0.030371006578207016,
+          "added_by_graph": false,
+          "final_score": 0.607666023146117
+        },
+        {
+          "table_name": "dwd_pvp_match_detail",
+          "bm25_score": 4.267819137402722,
+          "dense_score": 0.4249473810195923,
+          "rrf_score": 0.0315136476426799,
+          "rerank_score": 0.0026719830930233,
+          "added_by_graph": false,
+          "final_score": 0.6075327556109391
+        },
+        {
+          "table_name": "dws_item_daily_economy",
+          "bm25_score": 2.7884795356180554,
+          "dense_score": 0.49152642488479614,
+          "rrf_score": 0.031024531024531024,
+          "rerank_score": 0.0037824269384145737,
+          "added_by_graph": false,
+          "final_score": 0.5913429490765645
+        }
+      ],
+      "matched_metrics": [],
+      "steps": [
+        {
+          "attempt": 1,
+          "sql": "SELECT item, COUNT(DISTINCT user_id) AS player_count FROM dwd_item_consume_detail WHERE consumed > 0 GROUP BY item ORDER BY player_count DESC",
+          "guard_result": {
+            "is_safe": true,
+            "blocked_reason": null,
+            "parsed_tables": [
+              "dwd_item_consume_detail"
+            ],
+            "parsed_columns": [
+              "consumed",
+              "item",
+              "user_id"
+            ],
+            "explain_ok": true,
+            "explain_plan": [
+              "SCAN dwd_item_consume_detail",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR count(DISTINCT)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            "normalized_sql": "SELECT item, COUNT(DISTINCT user_id) AS player_count FROM dwd_item_consume_detail WHERE consumed > 0 GROUP BY item ORDER BY player_count DESC"
+          },
+          "exec_ok": true,
+          "error_type": null,
+          "error_message": null,
+          "row_count": 3,
+          "latency_ms": 6.67460000840947
+        }
+      ],
+      "final_sql": "SELECT item, COUNT(DISTINCT user_id) AS player_count FROM dwd_item_consume_detail WHERE consumed > 0 GROUP BY item ORDER BY player_count DESC",
+      "final_ok": true,
+      "total_tokens": 1134,
+      "total_latency_ms": 701.2295000022277
+    },
+    "equiv": {
+      "strict_ex": true,
+      "relaxed_ex": true,
+      "gold_ok": true,
+      "pred_ok": true,
+      "order_sensitive": false,
+      "gold_row_count": 3,
+      "pred_row_count": 3,
+      "reason": "exact_match"
+    }
+  },
+  {
+    "is_mock": false,
+    "question": {
+      "question_id": "GDW-006",
+      "db_id": "gamedw",
+      "question": "2025年3月16日周日结算时，各公会有多少在会成员？",
+      "gold_tables": [
+        "dwd_guild_member_snapshot"
+      ],
+      "gold_sql": "SELECT guild_id,COUNT(*) FROM dwd_guild_member_snapshot WHERE day='2025-03-16' GROUP BY guild_id",
+      "difficulty": "L1_single_table",
+      "tags": [
+        "公会",
+        "快照"
+      ]
+    },
+    "trace": {
+      "question_id": "GDW-006",
+      "question": "2025年3月16日周日结算时，各公会有多少在会成员？",
+      "strategy_name": "DataPilot_Full",
+      "retrieved_tables": [
+        {
+          "table_name": "dws_guild_weekly_rank",
+          "bm25_score": 20.334221307733575,
+          "dense_score": 0.59380042552948,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": 0.9372833371162415,
+          "added_by_graph": false,
+          "final_score": 1.0
+        },
+        {
+          "table_name": "dwd_guild_member_snapshot",
+          "bm25_score": 17.159123453232077,
+          "dense_score": 0.5283370614051819,
+          "rrf_score": 0.03225806451612903,
+          "rerank_score": 0.04336150735616684,
+          "added_by_graph": false,
+          "final_score": 0.5968887880552748
+        },
+        {
+          "table_name": "ods_guild_event_log",
+          "bm25_score": 6.075347021867145,
+          "dense_score": 0.48379945755004883,
+          "rrf_score": 0.031746031746031744,
+          "rerank_score": 0.003742937697097659,
+          "added_by_graph": false,
+          "final_score": 0.515003576133466
+        },
+        {
+          "table_name": "dwd_pvp_match_detail",
+          "bm25_score": 3.1906192121756773,
+          "dense_score": 0.4187520146369934,
+          "rrf_score": 0.030309988518943745,
+          "rerank_score": 0.0021027293987572193,
+          "added_by_graph": false,
+          "final_score": 0.3262302006738768
+        },
+        {
+          "table_name": "ads_kpi_daily_overview",
+          "bm25_score": 2.039217089179863,
+          "dense_score": 0.4365003705024719,
+          "rrf_score": 0.02946912242686891,
+          "rerank_score": 4.2055431549670175e-05,
+          "added_by_graph": false,
+          "final_score": 0.21528426116181532
+        }
+      ],
+      "matched_metrics": [],
+      "steps": [
+        {
+          "attempt": 1,
+          "sql": "SELECT guild_id, COUNT(DISTINCT user_id) AS members FROM dwd_guild_member_snapshot WHERE day = '2025-03-16' GROUP BY guild_id ORDER BY guild_id",
+          "guard_result": {
+            "is_safe": true,
+            "blocked_reason": null,
+            "parsed_tables": [
+              "dwd_guild_member_snapshot"
+            ],
+            "parsed_columns": [
+              "day",
+              "guild_id",
+              "user_id"
+            ],
+            "explain_ok": true,
+            "explain_plan": [
+              "SEARCH dwd_guild_member_snapshot USING INDEX sqlite_autoindex_dwd_guild_member_snapshot_1 (day=?)",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ],
+            "normalized_sql": "SELECT guild_id, COUNT(DISTINCT user_id) AS members FROM dwd_guild_member_snapshot WHERE day = '2025-03-16' GROUP BY guild_id ORDER BY guild_id"
+          },
+          "exec_ok": true,
+          "error_type": null,
+          "error_message": null,
+          "row_count": 16,
+          "latency_ms": 4.332499986048788
+        }
+      ],
+      "final_sql": "SELECT guild_id, COUNT(DISTINCT user_id) AS members FROM dwd_guild_member_snapshot WHERE day = '2025-03-16' GROUP BY guild_id ORDER BY guild_id",
+      "final_ok": true,
+      "total_tokens": 1103,
+      "total_latency_ms": 810.643800010439
+    },
+    "equiv": {
+      "strict_ex": true,
+      "relaxed_ex": true,
+      "gold_ok": true,
+      "pred_ok": true,
+      "order_sensitive": false,
+      "gold_row_count": 16,
+      "pred_row_count": 16,
+      "reason": "exact_match"
+    }
+  },
+  {
+    "is_mock": false,
+    "question": {
+      "question_id": "GDW-007",
+      "db_id": "gamedw",
+      "question": "各付费渠道每次点击平均花费多少元？",
+      "gold_tables": [
+        "ods_ad_click_log"
+      ],
+      "gold_sql": "SELECT channel,AVG(cost) FROM ods_ad_click_log GROUP BY channel",
+      "difficulty": "L1_single_table",
+      "tags": [
+        "投放"
+      ]
+    },
+    "trace": {
+      "question_id": "GDW-007",
+      "question": "各付费渠道每次点击平均花费多少元？",
+      "strategy_name": "DataPilot_Full",
+      "retrieved_tables": [
+        {
+          "table_name": "dws_channel_daily_roi",
+          "bm25_score": 6.739137717535954,
+          "dense_score": 0.4825391471385956,
+          "rrf_score": 0.03128054740957967,
+          "rerank_score": 0.13876359164714813,
+          "added_by_graph": false,
+          "final_score": 0.8868970064358671
+        },
+        {
+          "table_name": "ods_ad_click_log",
+          "bm25_score": 7.25734923094229,
+          "dense_score": 0.4912213683128357,
+          "rrf_score": 0.03177805800756621,
+          "rerank_score": 0.06507668644189835,
+          "added_by_graph": false,
+          "final_score": 0.7770758187561447
+        },
+        {
+          "table_name": "ads_kpi_daily_overview",
+          "bm25_score": 5.261936762141534,
+          "dense_score": 0.5735716819763184,
+          "rrf_score": 0.032018442622950824,
+          "rerank_score": 0.001778149395249784,
+          "added_by_graph": false,
+          "final_score": 0.6540762361256943
+        },
+        {
+          "table_name": "dws_user_daily_metrics",
+          "bm25_score": 4.307491387128519,
+          "dense_score": 0.5482025146484375,
+          "rrf_score": 0.03128054740957967,
+          "rerank_score": 0.01930306665599346,
+          "added_by_graph": false,
+          "final_score": 0.5852282030943345
+        },
+        {
+          "table_name": "dwd_payment_detail",
+          "bm25_score": 4.3787079552892285,
+          "dense_score": 0.5043821334838867,
+          "rrf_score": 0.03125763125763126,
+          "rerank_score": 0.001690796809270978,
+          "added_by_graph": false,
+          "final_score": 0.5372401160754959
+        },
+        {
+          "table_name": "dwd_channel_attribution",
+          "bm25_score": 5.841990973592732,
+          "dense_score": 0.40712106227874756,
+          "rrf_score": 0.029571646010002173,
+          "rerank_score": 0.0058958460576832294,
+          "added_by_graph": true,
+          "final_score": 0.28943475800552676
+        }
+      ],
+      "matched_metrics": [],
+      "steps": [
+        {
+          "attempt": 1,
+          "sql": "SELECT channel, 1.0 * SUM(cost) / NULLIF(COUNT(click_id), 0) AS avg_cost_per_click FROM ods_ad_click_log GROUP BY channel ORDER BY avg_cost_per_click DESC",
+          "guard_result": {
+            "is_safe": true,
+            "blocked_reason": null,
+            "parsed_tables": [
+              "ods_ad_click_log"
+            ],
+            "parsed_columns": [
+              "channel",
+              "click_id",
+              "cost"
+            ],
+            "explain_ok": true,
+            "explain_plan": [
+              "SCAN ods_ad_click_log",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            "normalized_sql": "SELECT channel, 1.0 * SUM(cost) / NULLIF(COUNT(click_id), 0) AS avg_cost_per_click FROM ods_ad_click_log GROUP BY channel ORDER BY avg_cost_per_click DESC"
+          },
+          "exec_ok": true,
+          "error_type": null,
+          "error_message": null,
+          "row_count": 3,
+          "latency_ms": 4.1386999655514956
+        }
+      ],
+      "final_sql": "SELECT channel, 1.0 * SUM(cost) / NULLIF(COUNT(click_id), 0) AS avg_cost_per_click FROM ods_ad_click_log GROUP BY channel ORDER BY avg_cost_per_click DESC",
+      "final_ok": true,
+      "total_tokens": 1490,
+      "total_latency_ms": 817.8217999520712
+    },
+    "equiv": {
+      "strict_ex": true,
+      "relaxed_ex": true,
+      "gold_ok": true,
+      "pred_ok": true,
+      "order_sensitive": false,
+      "gold_row_count": 3,
+      "pred_row_count": 3,
+      "reason": "exact_match"
+    }
+  }
+]

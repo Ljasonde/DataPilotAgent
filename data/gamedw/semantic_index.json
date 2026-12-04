@@ -1,0 +1,3483 @@
+{
+  "tables": [
+    {
+      "table_name": "ads_abtest_lift_summary",
+      "layer": "ads",
+      "domain": "实验",
+      "comment": "实验组与对照组首日付费率及相对提升",
+      "columns": [
+        {
+          "name": "ab_group",
+          "dtype": "TEXT",
+          "comment": "实验分组",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "name": "exposed",
+          "dtype": "INTEGER",
+          "comment": "曝光人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            679,
+            721
+          ]
+        },
+        {
+          "name": "payers",
+          "dtype": "INTEGER",
+          "comment": "成功支付人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            68,
+            104
+          ]
+        },
+        {
+          "name": "rate",
+          "dtype": "REAL",
+          "comment": "首日付费率",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0.10014727540500737,
+            0.14424410540915394
+          ]
+        },
+        {
+          "name": "lift",
+          "dtype": "REAL",
+          "comment": "相对对照组提升率",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0.0,
+            0.4403198172472871
+          ]
+        }
+      ],
+      "row_count": 2,
+      "ddl": "CREATE TABLE ads_abtest_lift_summary ( /* 实验 | 实验组与对照组首日付费率及相对提升 */\n  ab_group TEXT NOT NULL /* 实验分组 */,\n  exposed INTEGER NOT NULL /* 曝光人数 */,\n  payers INTEGER NOT NULL /* 成功支付人数 */,\n  rate REAL NOT NULL /* 首日付费率 */,\n  lift REAL /* 相对对照组提升率 */,\n  PRIMARY KEY (ab_group)\n)"
+    },
+    {
+      "table_name": "ads_channel_ltv_report",
+      "layer": "ads",
+      "domain": "投放",
+      "comment": "成熟同期群按归因渠道汇总七日净收入和注册人数",
+      "columns": [
+        {
+          "name": "reg_day",
+          "dtype": "TEXT",
+          "comment": "注册日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06"
+          ]
+        },
+        {
+          "name": "channel",
+          "dtype": "TEXT",
+          "comment": "来源渠道",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "organic",
+            "哔哩哔哩",
+            "应用商店"
+          ]
+        },
+        {
+          "name": "installs",
+          "dtype": "INTEGER",
+          "comment": "注册人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            3,
+            6,
+            2
+          ]
+        },
+        {
+          "name": "net7",
+          "dtype": "INTEGER",
+          "comment": "前七个自然日净收入（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0,
+            524
+          ]
+        }
+      ],
+      "row_count": 251,
+      "ddl": "CREATE TABLE ads_channel_ltv_report ( /* 投放 | 成熟同期群按归因渠道汇总七日净收入和注册人数 */\n  reg_day TEXT NOT NULL /* 注册日期 */,\n  channel TEXT NOT NULL /* 来源渠道 */,\n  installs INTEGER NOT NULL /* 注册人数 */,\n  net7 INTEGER NOT NULL /* 前七个自然日净收入（元） */,\n  PRIMARY KEY (reg_day, channel)\n)"
+    },
+    {
+      "table_name": "ads_economy_inflation_daily",
+      "layer": "ads",
+      "domain": "经济",
+      "comment": "按道具日汇总供需比，零消耗为空",
+      "columns": [
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06"
+          ]
+        },
+        {
+          "name": "item",
+          "dtype": "TEXT",
+          "comment": "道具种类",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "副本券",
+            "强化石",
+            "金币"
+          ]
+        },
+        {
+          "name": "balance",
+          "dtype": "INTEGER",
+          "comment": "净投放数量",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            11,
+            43,
+            114
+          ]
+        },
+        {
+          "name": "supply_ratio",
+          "dtype": "REAL",
+          "comment": "产出与消耗比",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            2.1,
+            3.263157894736842,
+            2.838709677419355
+          ]
+        }
+      ],
+      "row_count": 210,
+      "ddl": "CREATE TABLE ads_economy_inflation_daily ( /* 经济 | 按道具日汇总供需比，零消耗为空 */\n  day TEXT NOT NULL /* 业务日期 */,\n  item TEXT NOT NULL /* 道具种类 */,\n  balance INTEGER NOT NULL /* 净投放数量 */,\n  supply_ratio REAL /* 产出与消耗比 */,\n  PRIMARY KEY (day, item)\n)"
+    },
+    {
+      "table_name": "ads_kpi_daily_overview",
+      "layer": "ads",
+      "domain": "经营",
+      "comment": "游戏每日活跃、付费人数和流水概览",
+      "columns": [
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06",
+            "2025-01-07",
+            "2025-01-08"
+          ]
+        },
+        {
+          "name": "dau",
+          "dtype": "INTEGER",
+          "comment": "日活跃人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            17,
+            23,
+            40
+          ]
+        },
+        {
+          "name": "payers",
+          "dtype": "INTEGER",
+          "comment": "成功支付人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            1,
+            3,
+            9
+          ]
+        },
+        {
+          "name": "gross",
+          "dtype": "INTEGER",
+          "comment": "成功支付毛流水（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            128,
+            42,
+            1102
+          ]
+        },
+        {
+          "name": "net",
+          "dtype": "INTEGER",
+          "comment": "最终净收入（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            128,
+            42,
+            1102
+          ]
+        }
+      ],
+      "row_count": 70,
+      "ddl": "CREATE TABLE ads_kpi_daily_overview ( /* 经营 | 游戏每日活跃、付费人数和流水概览 */\n  day TEXT NOT NULL /* 业务日期 */,\n  dau INTEGER NOT NULL /* 日活跃人数 */,\n  payers INTEGER NOT NULL /* 成功支付人数 */,\n  gross INTEGER NOT NULL /* 成功支付毛流水（元） */,\n  net INTEGER NOT NULL /* 最终净收入（元） */,\n  PRIMARY KEY (day)\n)"
+    },
+    {
+      "table_name": "ads_server_capacity_report",
+      "layer": "ads",
+      "domain": "运维",
+      "comment": "各服峰值、容量阈值和超阈天数",
+      "columns": [
+        {
+          "name": "server_id",
+          "dtype": "TEXT",
+          "comment": "服务器编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "朱雀",
+            "玄武",
+            "白虎"
+          ]
+        },
+        {
+          "name": "peak",
+          "dtype": "INTEGER",
+          "comment": "峰值在线人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            76,
+            66,
+            81
+          ]
+        },
+        {
+          "name": "capacity",
+          "dtype": "INTEGER",
+          "comment": "单服容量阈值",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            24
+          ]
+        },
+        {
+          "name": "overload_days",
+          "dtype": "INTEGER",
+          "comment": "超阈天数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            50,
+            52,
+            55
+          ]
+        }
+      ],
+      "row_count": 4,
+      "ddl": "CREATE TABLE ads_server_capacity_report ( /* 运维 | 各服峰值、容量阈值和超阈天数 */\n  server_id TEXT NOT NULL /* 服务器编号 */,\n  peak INTEGER NOT NULL /* 峰值在线人数 */,\n  capacity INTEGER NOT NULL /* 单服容量阈值 */,\n  overload_days INTEGER NOT NULL /* 超阈天数 */,\n  PRIMARY KEY (server_id)\n)"
+    },
+    {
+      "table_name": "ads_whale_churn_alert",
+      "layer": "ads",
+      "domain": "风控",
+      "comment": "期末累计净收入达300元且至少3天未登录的玩家",
+      "columns": [
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": true,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "last_day",
+          "dtype": "TEXT",
+          "comment": "最近活跃日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-02-09",
+            "2025-03-05",
+            "2025-02-21"
+          ]
+        },
+        {
+          "name": "idle_days",
+          "dtype": "INTEGER",
+          "comment": "截至期末未登录天数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            35,
+            11,
+            23
+          ]
+        },
+        {
+          "name": "net",
+          "dtype": "INTEGER",
+          "comment": "最终净收入（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            920,
+            5936
+          ]
+        }
+      ],
+      "row_count": 60,
+      "ddl": "CREATE TABLE ads_whale_churn_alert ( /* 风控 | 期末累计净收入达300元且至少3天未登录的玩家 */\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  last_day TEXT NOT NULL /* 最近活跃日期 */,\n  idle_days INTEGER NOT NULL /* 截至期末未登录天数 */,\n  net INTEGER NOT NULL /* 最终净收入（元） */,\n  PRIMARY KEY (user_id),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id)\n)"
+    },
+    {
+      "table_name": "dwd_activity_participate",
+      "layer": "dwd",
+      "domain": "活动",
+      "comment": "活动服务曝光，含报名与完成标记",
+      "columns": [
+        {
+          "name": "exposure_id",
+          "dtype": "INTEGER",
+          "comment": "曝光事件编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-20",
+            "2025-01-21",
+            "2025-02-01"
+          ]
+        },
+        {
+          "name": "activity",
+          "dtype": "TEXT",
+          "comment": "活动名称",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "宝藏岛",
+            "春季远征"
+          ]
+        },
+        {
+          "name": "joined",
+          "dtype": "INTEGER",
+          "comment": "报名标记",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            1
+          ]
+        },
+        {
+          "name": "completed",
+          "dtype": "INTEGER",
+          "comment": "完成标记",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0,
+            1
+          ]
+        }
+      ],
+      "row_count": 12750,
+      "ddl": "CREATE TABLE dwd_activity_participate ( /* 活动 | 活动服务曝光，含报名与完成标记 */\n  exposure_id INTEGER NOT NULL /* 曝光事件编号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  activity TEXT NOT NULL /* 活动名称 */,\n  joined INTEGER NOT NULL /* 报名标记 */,\n  completed INTEGER NOT NULL /* 完成标记 */,\n  PRIMARY KEY (exposure_id),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id)\n)"
+    },
+    {
+      "table_name": "dwd_channel_attribution",
+      "layer": "dwd",
+      "domain": "投放",
+      "comment": "注册前最后点击归因，未触达归为自然量",
+      "columns": [
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": true,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "channel",
+          "dtype": "TEXT",
+          "comment": "来源渠道",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "抖音",
+            "应用商店"
+          ]
+        },
+        {
+          "name": "click_id",
+          "dtype": "INTEGER",
+          "comment": "点击流水号",
+          "is_pk": false,
+          "fk_target": "ods_ad_click_log.click_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        }
+      ],
+      "row_count": 1400,
+      "ddl": "CREATE TABLE dwd_channel_attribution ( /* 投放 | 注册前最后点击归因，未触达归为自然量 */\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  channel TEXT NOT NULL /* 来源渠道 */,\n  click_id INTEGER /* 点击流水号 */,\n  PRIMARY KEY (user_id),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id),\n  FOREIGN KEY (click_id) REFERENCES ods_ad_click_log (click_id)\n)"
+    },
+    {
+      "table_name": "dwd_cs_ticket_detail",
+      "layer": "dwd",
+      "domain": "客服",
+      "comment": "客服系统工单，未解决工单无处理时长",
+      "columns": [
+        {
+          "name": "ticket_id",
+          "dtype": "INTEGER",
+          "comment": "工单编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-03-07",
+            "2025-01-27"
+          ]
+        },
+        {
+          "name": "category",
+          "dtype": "TEXT",
+          "comment": "工单类别",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "玩法",
+            "登录",
+            "支付"
+          ]
+        },
+        {
+          "name": "resolved",
+          "dtype": "INTEGER",
+          "comment": "解决标记",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            1
+          ]
+        },
+        {
+          "name": "hours",
+          "dtype": "INTEGER",
+          "comment": "解决时长（小时）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            16,
+            29,
+            48
+          ]
+        }
+      ],
+      "row_count": 501,
+      "ddl": "CREATE TABLE dwd_cs_ticket_detail ( /* 客服 | 客服系统工单，未解决工单无处理时长 */\n  ticket_id INTEGER NOT NULL /* 工单编号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  category TEXT NOT NULL /* 工单类别 */,\n  resolved INTEGER NOT NULL /* 解决标记 */,\n  hours INTEGER /* 解决时长（小时） */,\n  PRIMARY KEY (ticket_id),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id)\n)"
+    },
+    {
+      "table_name": "dwd_guild_member_snapshot",
+      "layer": "dwd",
+      "domain": "公会",
+      "comment": "每周日结束时的在会成员快照",
+      "columns": [
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-12"
+          ]
+        },
+        {
+          "name": "guild_id",
+          "dtype": "TEXT",
+          "comment": "公会编号",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": true,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        }
+      ],
+      "row_count": 5214,
+      "ddl": "CREATE TABLE dwd_guild_member_snapshot ( /* 公会 | 每周日结束时的在会成员快照 */\n  day TEXT NOT NULL /* 业务日期 */,\n  guild_id TEXT NOT NULL /* 公会编号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  PRIMARY KEY (day, user_id),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id)\n)"
+    },
+    {
+      "table_name": "dwd_item_consume_detail",
+      "layer": "dwd",
+      "domain": "经济",
+      "comment": "道具消耗明细，消耗量为正值",
+      "columns": [
+        {
+          "name": "flow_id",
+          "dtype": "INTEGER",
+          "comment": "道具流水号",
+          "is_pk": true,
+          "fk_target": "ods_item_flow_log.flow_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-21",
+            "2025-01-26",
+            "2025-01-31"
+          ]
+        },
+        {
+          "name": "item",
+          "dtype": "TEXT",
+          "comment": "道具种类",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "强化石",
+            "金币"
+          ]
+        },
+        {
+          "name": "consumed",
+          "dtype": "INTEGER",
+          "comment": "消耗数量",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            7,
+            25,
+            6
+          ]
+        }
+      ],
+      "row_count": 14899,
+      "ddl": "CREATE TABLE dwd_item_consume_detail ( /* 经济 | 道具消耗明细，消耗量为正值 */\n  flow_id INTEGER NOT NULL /* 道具流水号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  item TEXT NOT NULL /* 道具种类 */,\n  consumed INTEGER NOT NULL /* 消耗数量 */,\n  PRIMARY KEY (flow_id),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id),\n  FOREIGN KEY (flow_id) REFERENCES ods_item_flow_log (flow_id)\n)"
+    },
+    {
+      "table_name": "dwd_payment_detail",
+      "layer": "dwd",
+      "domain": "付费",
+      "comment": "订单粒度支付明细，按下单日归属最终退款",
+      "columns": [
+        {
+          "name": "order_id",
+          "dtype": "INTEGER",
+          "comment": "充值订单号",
+          "is_pk": true,
+          "fk_target": "ods_payment_order_log.order_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-29",
+            "2025-02-27",
+            "2025-02-15"
+          ]
+        },
+        {
+          "name": "amount",
+          "dtype": "INTEGER",
+          "comment": "订单面额（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            30,
+            68
+          ]
+        },
+        {
+          "name": "refund",
+          "dtype": "INTEGER",
+          "comment": "成功退款金额（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0
+          ]
+        },
+        {
+          "name": "net",
+          "dtype": "INTEGER",
+          "comment": "最终净收入（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            30,
+            68
+          ]
+        },
+        {
+          "name": "status",
+          "dtype": "TEXT",
+          "comment": "订单最终状态",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "PAID"
+          ]
+        }
+      ],
+      "row_count": 2529,
+      "ddl": "CREATE TABLE dwd_payment_detail ( /* 付费 | 订单粒度支付明细，按下单日归属最终退款 */\n  order_id INTEGER NOT NULL /* 充值订单号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  amount INTEGER NOT NULL /* 订单面额（元） */,\n  refund INTEGER NOT NULL /* 成功退款金额（元） */,\n  net INTEGER NOT NULL /* 最终净收入（元） */,\n  status TEXT NOT NULL /* 订单最终状态 */,\n  PRIMARY KEY (order_id),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id),\n  FOREIGN KEY (order_id) REFERENCES ods_payment_order_log (order_id)\n)"
+    },
+    {
+      "table_name": "dwd_pvp_match_detail",
+      "layer": "dwd",
+      "domain": "竞技",
+      "comment": "每场排位或公会战的双方玩家战绩，各一行",
+      "columns": [
+        {
+          "name": "match_id",
+          "dtype": "INTEGER",
+          "comment": "对局记录编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": true,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06"
+          ]
+        },
+        {
+          "name": "mode",
+          "dtype": "TEXT",
+          "comment": "对局模式",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "排位"
+          ]
+        },
+        {
+          "name": "won",
+          "dtype": "INTEGER",
+          "comment": "胜局标记",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "score",
+          "dtype": "INTEGER",
+          "comment": "竞技积分",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            17,
+            3,
+            8
+          ]
+        }
+      ],
+      "row_count": 9684,
+      "ddl": "CREATE TABLE dwd_pvp_match_detail ( /* 竞技 | 每场排位或公会战的双方玩家战绩，各一行 */\n  match_id INTEGER NOT NULL /* 对局记录编号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  mode TEXT NOT NULL /* 对局模式 */,\n  won INTEGER NOT NULL /* 胜局标记 */,\n  score INTEGER NOT NULL /* 竞技积分 */,\n  PRIMARY KEY (match_id, user_id),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id)\n)"
+    },
+    {
+      "table_name": "dwd_quest_complete_detail",
+      "layer": "dwd",
+      "domain": "任务",
+      "comment": "任务服务完成事件",
+      "columns": [
+        {
+          "name": "quest_id",
+          "dtype": "INTEGER",
+          "comment": "任务完成事件编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-20",
+            "2025-01-27",
+            "2025-01-31"
+          ]
+        },
+        {
+          "name": "quest",
+          "dtype": "TEXT",
+          "comment": "任务类型",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "巡逻"
+          ]
+        },
+        {
+          "name": "reward",
+          "dtype": "INTEGER",
+          "comment": "任务奖励数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            5,
+            4,
+            6
+          ]
+        }
+      ],
+      "row_count": 11961,
+      "ddl": "CREATE TABLE dwd_quest_complete_detail ( /* 任务 | 任务服务完成事件 */\n  quest_id INTEGER NOT NULL /* 任务完成事件编号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  quest TEXT NOT NULL /* 任务类型 */,\n  reward INTEGER NOT NULL /* 任务奖励数 */,\n  PRIMARY KEY (quest_id),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id)\n)"
+    },
+    {
+      "table_name": "dwd_user_daily_login",
+      "layer": "dwd",
+      "domain": "活跃",
+      "comment": "玩家每日登录去重及在线时长",
+      "columns": [
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": true,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-20",
+            "2025-01-21",
+            "2025-01-26"
+          ]
+        },
+        {
+          "name": "sessions",
+          "dtype": "INTEGER",
+          "comment": "登录会话数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "minutes",
+          "dtype": "INTEGER",
+          "comment": "在线分钟数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            51,
+            56,
+            185
+          ]
+        }
+      ],
+      "row_count": 19666,
+      "ddl": "CREATE TABLE dwd_user_daily_login ( /* 活跃 | 玩家每日登录去重及在线时长 */\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  sessions INTEGER NOT NULL /* 登录会话数 */,\n  minutes INTEGER NOT NULL /* 在线分钟数 */,\n  PRIMARY KEY (user_id, day),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id)\n)"
+    },
+    {
+      "table_name": "dwd_user_profile",
+      "layer": "dwd",
+      "domain": "用户",
+      "comment": "玩家注册画像及实验随机分桶",
+      "columns": [
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": true,
+          "fk_target": "ods_user_register_log.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "reg_day",
+          "dtype": "TEXT",
+          "comment": "注册日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-20",
+            "2025-03-09",
+            "2025-01-25"
+          ]
+        },
+        {
+          "name": "server_id",
+          "dtype": "TEXT",
+          "comment": "服务器编号",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "青龙",
+            "白虎",
+            "朱雀"
+          ]
+        },
+        {
+          "name": "os",
+          "dtype": "TEXT",
+          "comment": "操作系统",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "Android",
+            "iOS",
+            "PC"
+          ]
+        },
+        {
+          "name": "ab_group",
+          "dtype": "TEXT",
+          "comment": "实验分组",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "B",
+            "A"
+          ]
+        }
+      ],
+      "row_count": 1400,
+      "ddl": "CREATE TABLE dwd_user_profile ( /* 用户 | 玩家注册画像及实验随机分桶 */\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  reg_day TEXT NOT NULL /* 注册日期 */,\n  server_id TEXT NOT NULL /* 服务器编号 */,\n  os TEXT NOT NULL /* 操作系统 */,\n  ab_group TEXT NOT NULL /* 实验分组 */,\n  PRIMARY KEY (user_id),\n  FOREIGN KEY (user_id) REFERENCES ods_user_register_log (user_id)\n)"
+    },
+    {
+      "table_name": "dws_abtest_exposure_daily",
+      "layer": "dws",
+      "domain": "实验",
+      "comment": "实验以注册激活为曝光，统计同日首日转化",
+      "columns": [
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06",
+            "2025-01-07"
+          ]
+        },
+        {
+          "name": "ab_group",
+          "dtype": "TEXT",
+          "comment": "实验分组",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "name": "exposed",
+          "dtype": "INTEGER",
+          "comment": "曝光人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            4,
+            13,
+            9
+          ]
+        },
+        {
+          "name": "payers",
+          "dtype": "INTEGER",
+          "comment": "成功支付人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "gross",
+          "dtype": "INTEGER",
+          "comment": "成功支付毛流水（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0,
+            128,
+            6
+          ]
+        }
+      ],
+      "row_count": 140,
+      "ddl": "CREATE TABLE dws_abtest_exposure_daily ( /* 实验 | 实验以注册激活为曝光，统计同日首日转化 */\n  day TEXT NOT NULL /* 业务日期 */,\n  ab_group TEXT NOT NULL /* 实验分组 */,\n  exposed INTEGER NOT NULL /* 曝光人数 */,\n  payers INTEGER NOT NULL /* 成功支付人数 */,\n  gross INTEGER NOT NULL /* 成功支付毛流水（元） */,\n  PRIMARY KEY (day, ab_group)\n)"
+    },
+    {
+      "table_name": "dws_activity_funnel_daily",
+      "layer": "dws",
+      "domain": "活动",
+      "comment": "每日每活动曝光、报名、完成人数",
+      "columns": [
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06"
+          ]
+        },
+        {
+          "name": "activity",
+          "dtype": "TEXT",
+          "comment": "活动名称",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "宝藏岛",
+            "春季远征",
+            "竞技周"
+          ]
+        },
+        {
+          "name": "exposed",
+          "dtype": "INTEGER",
+          "comment": "曝光人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            2,
+            5,
+            4
+          ]
+        },
+        {
+          "name": "participants",
+          "dtype": "INTEGER",
+          "comment": "报名人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "finishers",
+          "dtype": "INTEGER",
+          "comment": "完成人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            1
+          ]
+        }
+      ],
+      "row_count": 210,
+      "ddl": "CREATE TABLE dws_activity_funnel_daily ( /* 活动 | 每日每活动曝光、报名、完成人数 */\n  day TEXT NOT NULL /* 业务日期 */,\n  activity TEXT NOT NULL /* 活动名称 */,\n  exposed INTEGER NOT NULL /* 曝光人数 */,\n  participants INTEGER NOT NULL /* 报名人数 */,\n  finishers INTEGER NOT NULL /* 完成人数 */,\n  PRIMARY KEY (day, activity)\n)"
+    },
+    {
+      "table_name": "dws_channel_daily_roi",
+      "layer": "dws",
+      "domain": "投放",
+      "comment": "归因渠道日收入与实际点击日成本",
+      "columns": [
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06"
+          ]
+        },
+        {
+          "name": "channel",
+          "dtype": "TEXT",
+          "comment": "来源渠道",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "organic",
+            "哔哩哔哩",
+            "应用商店"
+          ]
+        },
+        {
+          "name": "net",
+          "dtype": "INTEGER",
+          "comment": "最终净收入（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0,
+            128
+          ]
+        },
+        {
+          "name": "cost",
+          "dtype": "INTEGER",
+          "comment": "广告支出（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0,
+            148,
+            188
+          ]
+        }
+      ],
+      "row_count": 280,
+      "ddl": "CREATE TABLE dws_channel_daily_roi ( /* 投放 | 归因渠道日收入与实际点击日成本 */\n  day TEXT NOT NULL /* 业务日期 */,\n  channel TEXT NOT NULL /* 来源渠道 */,\n  net INTEGER NOT NULL /* 最终净收入（元） */,\n  cost INTEGER NOT NULL /* 广告支出（元） */,\n  PRIMARY KEY (day, channel)\n)"
+    },
+    {
+      "table_name": "dws_guild_weekly_rank",
+      "layer": "dws",
+      "domain": "公会",
+      "comment": "周日结算的公会战周积分与在会成员数",
+      "columns": [
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-12"
+          ]
+        },
+        {
+          "name": "guild_id",
+          "dtype": "TEXT",
+          "comment": "公会编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "members",
+          "dtype": "INTEGER",
+          "comment": "在会成员数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            6,
+            2,
+            5
+          ]
+        },
+        {
+          "name": "score",
+          "dtype": "INTEGER",
+          "comment": "竞技积分",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            13,
+            10,
+            2
+          ]
+        }
+      ],
+      "row_count": 159,
+      "ddl": "CREATE TABLE dws_guild_weekly_rank ( /* 公会 | 周日结算的公会战周积分与在会成员数 */\n  day TEXT NOT NULL /* 业务日期 */,\n  guild_id TEXT NOT NULL /* 公会编号 */,\n  members INTEGER NOT NULL /* 在会成员数 */,\n  score INTEGER NOT NULL /* 竞技积分 */,\n  PRIMARY KEY (day, guild_id)\n)"
+    },
+    {
+      "table_name": "dws_item_daily_economy",
+      "layer": "dws",
+      "domain": "经济",
+      "comment": "道具每日产出、消耗和净投放",
+      "columns": [
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06"
+          ]
+        },
+        {
+          "name": "item",
+          "dtype": "TEXT",
+          "comment": "道具种类",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "副本券",
+            "强化石",
+            "金币"
+          ]
+        },
+        {
+          "name": "produced",
+          "dtype": "INTEGER",
+          "comment": "产出数量",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            21,
+            62,
+            176
+          ]
+        },
+        {
+          "name": "consumed",
+          "dtype": "INTEGER",
+          "comment": "消耗数量",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            10,
+            19,
+            62
+          ]
+        },
+        {
+          "name": "balance",
+          "dtype": "INTEGER",
+          "comment": "净投放数量",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            11,
+            43,
+            114
+          ]
+        }
+      ],
+      "row_count": 210,
+      "ddl": "CREATE TABLE dws_item_daily_economy ( /* 经济 | 道具每日产出、消耗和净投放 */\n  day TEXT NOT NULL /* 业务日期 */,\n  item TEXT NOT NULL /* 道具种类 */,\n  produced INTEGER NOT NULL /* 产出数量 */,\n  consumed INTEGER NOT NULL /* 消耗数量 */,\n  balance INTEGER NOT NULL /* 净投放数量 */,\n  PRIMARY KEY (day, item)\n)"
+    },
+    {
+      "table_name": "dws_retention_cohort_base",
+      "layer": "dws",
+      "domain": "留存",
+      "comment": "注册同期群及次日、七日回访人数，未成熟为空",
+      "columns": [
+        {
+          "name": "reg_day",
+          "dtype": "TEXT",
+          "comment": "注册日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06",
+            "2025-01-07",
+            "2025-01-08"
+          ]
+        },
+        {
+          "name": "installs",
+          "dtype": "INTEGER",
+          "comment": "注册人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            17,
+            18,
+            20
+          ]
+        },
+        {
+          "name": "d1",
+          "dtype": "INTEGER",
+          "comment": "次日回访人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            5,
+            9,
+            10
+          ]
+        },
+        {
+          "name": "d7",
+          "dtype": "INTEGER",
+          "comment": "第七日回访人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            11,
+            10
+          ]
+        }
+      ],
+      "row_count": 70,
+      "ddl": "CREATE TABLE dws_retention_cohort_base ( /* 留存 | 注册同期群及次日、七日回访人数，未成熟为空 */\n  reg_day TEXT NOT NULL /* 注册日期 */,\n  installs INTEGER NOT NULL /* 注册人数 */,\n  d1 INTEGER /* 次日回访人数 */,\n  d7 INTEGER /* 第七日回访人数 */,\n  PRIMARY KEY (reg_day)\n)"
+    },
+    {
+      "table_name": "dws_server_daily_health",
+      "layer": "dws",
+      "domain": "运维",
+      "comment": "服务器每日峰值在线与正常采样数",
+      "columns": [
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06"
+          ]
+        },
+        {
+          "name": "server_id",
+          "dtype": "TEXT",
+          "comment": "服务器编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "朱雀",
+            "玄武",
+            "白虎"
+          ]
+        },
+        {
+          "name": "peak",
+          "dtype": "INTEGER",
+          "comment": "峰值在线人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "name": "samples",
+          "dtype": "INTEGER",
+          "comment": "总采样数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            6
+          ]
+        },
+        {
+          "name": "healthy",
+          "dtype": "INTEGER",
+          "comment": "正常采样数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            5,
+            6
+          ]
+        },
+        {
+          "name": "avg_ms",
+          "dtype": "REAL",
+          "comment": "平均延迟（毫秒）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            49.5,
+            35.0,
+            45.833333333333336
+          ]
+        }
+      ],
+      "row_count": 280,
+      "ddl": "CREATE TABLE dws_server_daily_health ( /* 运维 | 服务器每日峰值在线与正常采样数 */\n  day TEXT NOT NULL /* 业务日期 */,\n  server_id TEXT NOT NULL /* 服务器编号 */,\n  peak INTEGER NOT NULL /* 峰值在线人数 */,\n  samples INTEGER NOT NULL /* 总采样数 */,\n  healthy INTEGER NOT NULL /* 正常采样数 */,\n  avg_ms REAL NOT NULL /* 平均延迟（毫秒） */,\n  PRIMARY KEY (day, server_id)\n)"
+    },
+    {
+      "table_name": "dws_user_daily_metrics",
+      "layer": "dws",
+      "domain": "用户",
+      "comment": "每活跃玩家每天一行，含当日付费及净收入",
+      "columns": [
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": true,
+          "fk_target": "dwd_user_profile.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-20",
+            "2025-01-21",
+            "2025-01-26"
+          ]
+        },
+        {
+          "name": "minutes",
+          "dtype": "INTEGER",
+          "comment": "在线分钟数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            51,
+            56,
+            185
+          ]
+        },
+        {
+          "name": "paid",
+          "dtype": "INTEGER",
+          "comment": "当日有成功支付标记",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0
+          ]
+        },
+        {
+          "name": "gross",
+          "dtype": "INTEGER",
+          "comment": "成功支付毛流水（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0
+          ]
+        },
+        {
+          "name": "net",
+          "dtype": "INTEGER",
+          "comment": "最终净收入（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0
+          ]
+        }
+      ],
+      "row_count": 19666,
+      "ddl": "CREATE TABLE dws_user_daily_metrics ( /* 用户 | 每活跃玩家每天一行，含当日付费及净收入 */\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  minutes INTEGER NOT NULL /* 在线分钟数 */,\n  paid INTEGER NOT NULL /* 当日有成功支付标记 */,\n  gross INTEGER NOT NULL /* 成功支付毛流水（元） */,\n  net INTEGER NOT NULL /* 最终净收入（元） */,\n  PRIMARY KEY (user_id, day),\n  FOREIGN KEY (user_id) REFERENCES dwd_user_profile (user_id)\n)"
+    },
+    {
+      "table_name": "ods_ad_click_log",
+      "layer": "ods",
+      "domain": "投放",
+      "comment": "投放点击触点，同一玩家允许多个渠道触点",
+      "columns": [
+        {
+          "name": "click_id",
+          "dtype": "INTEGER",
+          "comment": "点击流水号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "ods_user_register_log.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-20"
+          ]
+        },
+        {
+          "name": "channel",
+          "dtype": "TEXT",
+          "comment": "来源渠道",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "应用商店",
+            "抖音"
+          ]
+        },
+        {
+          "name": "cost",
+          "dtype": "INTEGER",
+          "comment": "广告支出（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            12,
+            7,
+            2
+          ]
+        }
+      ],
+      "row_count": 2253,
+      "ddl": "CREATE TABLE ods_ad_click_log ( /* 投放 | 投放点击触点，同一玩家允许多个渠道触点 */\n  click_id INTEGER NOT NULL /* 点击流水号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  channel TEXT NOT NULL /* 来源渠道 */,\n  cost INTEGER NOT NULL /* 广告支出（元） */,\n  PRIMARY KEY (click_id),\n  FOREIGN KEY (user_id) REFERENCES ods_user_register_log (user_id)\n)"
+    },
+    {
+      "table_name": "ods_guild_event_log",
+      "layer": "ods",
+      "domain": "公会",
+      "comment": "首次入会事件，观察期内不换会",
+      "columns": [
+        {
+          "name": "event_id",
+          "dtype": "INTEGER",
+          "comment": "公会事件编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "ods_user_register_log.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-26",
+            "2025-01-29",
+            "2025-02-13"
+          ]
+        },
+        {
+          "name": "guild_id",
+          "dtype": "TEXT",
+          "comment": "公会编号",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        }
+      ],
+      "row_count": 970,
+      "ddl": "CREATE TABLE ods_guild_event_log ( /* 公会 | 首次入会事件，观察期内不换会 */\n  event_id INTEGER NOT NULL /* 公会事件编号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  guild_id TEXT NOT NULL /* 公会编号 */,\n  PRIMARY KEY (event_id),\n  FOREIGN KEY (user_id) REFERENCES ods_user_register_log (user_id)\n)"
+    },
+    {
+      "table_name": "ods_item_flow_log",
+      "layer": "ods",
+      "domain": "经济",
+      "comment": "道具账本，正数产出负数消耗",
+      "columns": [
+        {
+          "name": "flow_id",
+          "dtype": "INTEGER",
+          "comment": "道具流水号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "ods_user_register_log.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-20",
+            "2025-01-21"
+          ]
+        },
+        {
+          "name": "item",
+          "dtype": "TEXT",
+          "comment": "道具种类",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "金币",
+            "强化石"
+          ]
+        },
+        {
+          "name": "qty",
+          "dtype": "INTEGER",
+          "comment": "变动数量（带符号）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            14,
+            5,
+            20
+          ]
+        }
+      ],
+      "row_count": 46526,
+      "ddl": "CREATE TABLE ods_item_flow_log ( /* 经济 | 道具账本，正数产出负数消耗 */\n  flow_id INTEGER NOT NULL /* 道具流水号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  item TEXT NOT NULL /* 道具种类 */,\n  qty INTEGER NOT NULL /* 变动数量（带符号） */,\n  PRIMARY KEY (flow_id),\n  FOREIGN KEY (user_id) REFERENCES ods_user_register_log (user_id)\n)"
+    },
+    {
+      "table_name": "ods_payment_order_log",
+      "layer": "ods",
+      "domain": "付费",
+      "comment": "充值订单流水，保留支付失败订单",
+      "columns": [
+        {
+          "name": "order_id",
+          "dtype": "INTEGER",
+          "comment": "充值订单号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "ods_user_register_log.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-29",
+            "2025-02-27",
+            "2025-02-15"
+          ]
+        },
+        {
+          "name": "amount",
+          "dtype": "INTEGER",
+          "comment": "订单面额（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            30,
+            68
+          ]
+        },
+        {
+          "name": "pay_status",
+          "dtype": "TEXT",
+          "comment": "原始支付状态",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "SUCCESS"
+          ]
+        }
+      ],
+      "row_count": 2529,
+      "ddl": "CREATE TABLE ods_payment_order_log ( /* 付费 | 充值订单流水，保留支付失败订单 */\n  order_id INTEGER NOT NULL /* 充值订单号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  amount INTEGER NOT NULL /* 订单面额（元） */,\n  pay_status TEXT NOT NULL /* 原始支付状态 */,\n  PRIMARY KEY (order_id),\n  FOREIGN KEY (user_id) REFERENCES ods_user_register_log (user_id)\n)"
+    },
+    {
+      "table_name": "ods_refund_log",
+      "layer": "ods",
+      "domain": "付费",
+      "comment": "成功退款流水，退款日可以晚于下单日",
+      "columns": [
+        {
+          "name": "refund_id",
+          "dtype": "INTEGER",
+          "comment": "退款流水号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "order_id",
+          "dtype": "INTEGER",
+          "comment": "充值订单号",
+          "is_pk": false,
+          "fk_target": "ods_payment_order_log.order_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-02-11",
+            "2025-03-09",
+            "2025-02-22"
+          ]
+        },
+        {
+          "name": "refund",
+          "dtype": "INTEGER",
+          "comment": "成功退款金额（元）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            15,
+            6,
+            68
+          ]
+        }
+      ],
+      "row_count": 326,
+      "ddl": "CREATE TABLE ods_refund_log ( /* 付费 | 成功退款流水，退款日可以晚于下单日 */\n  refund_id INTEGER NOT NULL /* 退款流水号 */,\n  order_id INTEGER NOT NULL /* 充值订单号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  refund INTEGER NOT NULL /* 成功退款金额（元） */,\n  PRIMARY KEY (refund_id),\n  FOREIGN KEY (order_id) REFERENCES ods_payment_order_log (order_id)\n)"
+    },
+    {
+      "table_name": "ods_server_heartbeat_log",
+      "layer": "ods",
+      "domain": "运维",
+      "comment": "每服每日六个定时监控采样点",
+      "columns": [
+        {
+          "name": "sample_id",
+          "dtype": "INTEGER",
+          "comment": "监控采样编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "server_id",
+          "dtype": "TEXT",
+          "comment": "服务器编号",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "青龙"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-06"
+          ]
+        },
+        {
+          "name": "online",
+          "dtype": "INTEGER",
+          "comment": "实时在线人数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            0
+          ]
+        },
+        {
+          "name": "latency_ms",
+          "dtype": "INTEGER",
+          "comment": "服务延迟（毫秒）",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            22,
+            70,
+            67
+          ]
+        },
+        {
+          "name": "is_up",
+          "dtype": "INTEGER",
+          "comment": "可用性标记",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            1
+          ]
+        }
+      ],
+      "row_count": 1680,
+      "ddl": "CREATE TABLE ods_server_heartbeat_log ( /* 运维 | 每服每日六个定时监控采样点 */\n  sample_id INTEGER NOT NULL /* 监控采样编号 */,\n  server_id TEXT NOT NULL /* 服务器编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  online INTEGER NOT NULL /* 实时在线人数 */,\n  latency_ms INTEGER NOT NULL /* 服务延迟（毫秒） */,\n  is_up INTEGER NOT NULL /* 可用性标记 */,\n  PRIMARY KEY (sample_id)\n)"
+    },
+    {
+      "table_name": "ods_user_login_log",
+      "layer": "ods",
+      "domain": "活跃",
+      "comment": "登录会话流水，一次会话一条",
+      "columns": [
+        {
+          "name": "session_id",
+          "dtype": "INTEGER",
+          "comment": "会话编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": false,
+          "fk_target": "ods_user_register_log.user_id",
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "day",
+          "dtype": "TEXT",
+          "comment": "业务日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-20",
+            "2025-01-21"
+          ]
+        },
+        {
+          "name": "start_minute",
+          "dtype": "INTEGER",
+          "comment": "本地当日第几分钟开始会话",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            721,
+            1173,
+            1178
+          ]
+        },
+        {
+          "name": "minutes",
+          "dtype": "INTEGER",
+          "comment": "在线分钟数",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            43,
+            8,
+            56
+          ]
+        }
+      ],
+      "row_count": 27603,
+      "ddl": "CREATE TABLE ods_user_login_log ( /* 活跃 | 登录会话流水，一次会话一条 */\n  session_id INTEGER NOT NULL /* 会话编号 */,\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  day TEXT NOT NULL /* 业务日期 */,\n  start_minute INTEGER NOT NULL /* 本地当日第几分钟开始会话 */,\n  minutes INTEGER NOT NULL /* 在线分钟数 */,\n  PRIMARY KEY (session_id),\n  FOREIGN KEY (user_id) REFERENCES ods_user_register_log (user_id)\n)"
+    },
+    {
+      "table_name": "ods_user_register_log",
+      "layer": "ods",
+      "domain": "用户",
+      "comment": "玩家首次注册，一人一条",
+      "columns": [
+        {
+          "name": "user_id",
+          "dtype": "INTEGER",
+          "comment": "玩家内部编号",
+          "is_pk": true,
+          "fk_target": null,
+          "sample_values": [
+            "[已脱敏]"
+          ]
+        },
+        {
+          "name": "reg_day",
+          "dtype": "TEXT",
+          "comment": "注册日期",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "2025-01-20",
+            "2025-03-09",
+            "2025-01-25"
+          ]
+        },
+        {
+          "name": "server_id",
+          "dtype": "TEXT",
+          "comment": "服务器编号",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "青龙",
+            "白虎",
+            "朱雀"
+          ]
+        },
+        {
+          "name": "os",
+          "dtype": "TEXT",
+          "comment": "操作系统",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "Android",
+            "iOS",
+            "PC"
+          ]
+        },
+        {
+          "name": "ab_group",
+          "dtype": "TEXT",
+          "comment": "实验分组",
+          "is_pk": false,
+          "fk_target": null,
+          "sample_values": [
+            "B",
+            "A"
+          ]
+        }
+      ],
+      "row_count": 1400,
+      "ddl": "CREATE TABLE ods_user_register_log ( /* 用户 | 玩家首次注册，一人一条 */\n  user_id INTEGER NOT NULL /* 玩家内部编号 */,\n  reg_day TEXT NOT NULL /* 注册日期 */,\n  server_id TEXT NOT NULL /* 服务器编号 */,\n  os TEXT NOT NULL /* 操作系统 */,\n  ab_group TEXT NOT NULL /* 实验分组 */,\n  PRIMARY KEY (user_id)\n)"
+    }
+  ],
+  "graph": {
+    "edges": [
+      {
+        "upstream_table": "ods_user_register_log",
+        "downstream_table": "dwd_user_profile",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H001"
+      },
+      {
+        "upstream_table": "ods_user_register_log",
+        "downstream_table": "dwd_user_profile",
+        "upstream_col": "user_id",
+        "downstream_col": "user_id",
+        "source_query_id": "H001"
+      },
+      {
+        "upstream_table": "ods_user_register_log",
+        "downstream_table": "dwd_user_profile",
+        "upstream_col": "reg_day",
+        "downstream_col": "reg_day",
+        "source_query_id": "H001"
+      },
+      {
+        "upstream_table": "ods_user_register_log",
+        "downstream_table": "dwd_user_profile",
+        "upstream_col": "server_id",
+        "downstream_col": "server_id",
+        "source_query_id": "H001"
+      },
+      {
+        "upstream_table": "ods_user_register_log",
+        "downstream_table": "dwd_user_profile",
+        "upstream_col": "os",
+        "downstream_col": "os",
+        "source_query_id": "H001"
+      },
+      {
+        "upstream_table": "ods_user_register_log",
+        "downstream_table": "dwd_user_profile",
+        "upstream_col": "ab_group",
+        "downstream_col": "ab_group",
+        "source_query_id": "H001"
+      },
+      {
+        "upstream_table": "ods_user_login_log",
+        "downstream_table": "dwd_user_daily_login",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H002"
+      },
+      {
+        "upstream_table": "ods_user_login_log",
+        "downstream_table": "dwd_user_daily_login",
+        "upstream_col": "user_id",
+        "downstream_col": "user_id",
+        "source_query_id": "H002"
+      },
+      {
+        "upstream_table": "ods_user_login_log",
+        "downstream_table": "dwd_user_daily_login",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H002"
+      },
+      {
+        "upstream_table": "ods_user_login_log",
+        "downstream_table": "dwd_user_daily_login",
+        "upstream_col": "minutes",
+        "downstream_col": "minutes",
+        "source_query_id": "H002"
+      },
+      {
+        "upstream_table": "ods_payment_order_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_refund_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_payment_order_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "order_id",
+        "downstream_col": "order_id",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_payment_order_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "user_id",
+        "downstream_col": "user_id",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_payment_order_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_payment_order_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "amount",
+        "downstream_col": "amount",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_refund_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "refund",
+        "downstream_col": "refund",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_payment_order_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "amount",
+        "downstream_col": "net",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_payment_order_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "pay_status",
+        "downstream_col": "net",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_refund_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "refund",
+        "downstream_col": "net",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_payment_order_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "amount",
+        "downstream_col": "status",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_payment_order_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "pay_status",
+        "downstream_col": "status",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_refund_log",
+        "downstream_table": "dwd_payment_detail",
+        "upstream_col": "refund",
+        "downstream_col": "status",
+        "source_query_id": "H003"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dwd_item_consume_detail",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H004"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dwd_item_consume_detail",
+        "upstream_col": "flow_id",
+        "downstream_col": "flow_id",
+        "source_query_id": "H004"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dwd_item_consume_detail",
+        "upstream_col": "user_id",
+        "downstream_col": "user_id",
+        "source_query_id": "H004"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dwd_item_consume_detail",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H004"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dwd_item_consume_detail",
+        "upstream_col": "item",
+        "downstream_col": "item",
+        "source_query_id": "H004"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dwd_item_consume_detail",
+        "upstream_col": "qty",
+        "downstream_col": "consumed",
+        "source_query_id": "H004"
+      },
+      {
+        "upstream_table": "ods_guild_event_log",
+        "downstream_table": "dwd_guild_member_snapshot",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H005"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dwd_guild_member_snapshot",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H005"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dwd_guild_member_snapshot",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H005"
+      },
+      {
+        "upstream_table": "ods_guild_event_log",
+        "downstream_table": "dwd_guild_member_snapshot",
+        "upstream_col": "guild_id",
+        "downstream_col": "guild_id",
+        "source_query_id": "H005"
+      },
+      {
+        "upstream_table": "ods_guild_event_log",
+        "downstream_table": "dwd_guild_member_snapshot",
+        "upstream_col": "user_id",
+        "downstream_col": "user_id",
+        "source_query_id": "H005"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "dwd_channel_attribution",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H006"
+      },
+      {
+        "upstream_table": "ods_ad_click_log",
+        "downstream_table": "dwd_channel_attribution",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H006"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "dwd_channel_attribution",
+        "upstream_col": "user_id",
+        "downstream_col": "user_id",
+        "source_query_id": "H006"
+      },
+      {
+        "upstream_table": "ods_ad_click_log",
+        "downstream_table": "dwd_channel_attribution",
+        "upstream_col": "channel",
+        "downstream_col": "channel",
+        "source_query_id": "H006"
+      },
+      {
+        "upstream_table": "ods_ad_click_log",
+        "downstream_table": "dwd_channel_attribution",
+        "upstream_col": "click_id",
+        "downstream_col": "click_id",
+        "source_query_id": "H006"
+      },
+      {
+        "upstream_table": "dwd_payment_detail",
+        "downstream_table": "dws_user_daily_metrics",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H007"
+      },
+      {
+        "upstream_table": "dwd_user_daily_login",
+        "downstream_table": "dws_user_daily_metrics",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H007"
+      },
+      {
+        "upstream_table": "dwd_user_daily_login",
+        "downstream_table": "dws_user_daily_metrics",
+        "upstream_col": "user_id",
+        "downstream_col": "user_id",
+        "source_query_id": "H007"
+      },
+      {
+        "upstream_table": "dwd_user_daily_login",
+        "downstream_table": "dws_user_daily_metrics",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H007"
+      },
+      {
+        "upstream_table": "dwd_user_daily_login",
+        "downstream_table": "dws_user_daily_metrics",
+        "upstream_col": "minutes",
+        "downstream_col": "minutes",
+        "source_query_id": "H007"
+      },
+      {
+        "upstream_table": "dwd_payment_detail",
+        "downstream_table": "dws_user_daily_metrics",
+        "upstream_col": "status",
+        "downstream_col": "paid",
+        "source_query_id": "H007"
+      },
+      {
+        "upstream_table": "dwd_payment_detail",
+        "downstream_table": "dws_user_daily_metrics",
+        "upstream_col": "amount",
+        "downstream_col": "gross",
+        "source_query_id": "H007"
+      },
+      {
+        "upstream_table": "dwd_payment_detail",
+        "downstream_table": "dws_user_daily_metrics",
+        "upstream_col": "status",
+        "downstream_col": "gross",
+        "source_query_id": "H007"
+      },
+      {
+        "upstream_table": "dwd_payment_detail",
+        "downstream_table": "dws_user_daily_metrics",
+        "upstream_col": "net",
+        "downstream_col": "net",
+        "source_query_id": "H007"
+      },
+      {
+        "upstream_table": "dwd_channel_attribution",
+        "downstream_table": "dws_channel_daily_roi",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H008"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "dws_channel_daily_roi",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H008"
+      },
+      {
+        "upstream_table": "ods_ad_click_log",
+        "downstream_table": "dws_channel_daily_roi",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H008"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "dws_channel_daily_roi",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H008"
+      },
+      {
+        "upstream_table": "ods_ad_click_log",
+        "downstream_table": "dws_channel_daily_roi",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H008"
+      },
+      {
+        "upstream_table": "dwd_channel_attribution",
+        "downstream_table": "dws_channel_daily_roi",
+        "upstream_col": "channel",
+        "downstream_col": "channel",
+        "source_query_id": "H008"
+      },
+      {
+        "upstream_table": "ods_ad_click_log",
+        "downstream_table": "dws_channel_daily_roi",
+        "upstream_col": "channel",
+        "downstream_col": "channel",
+        "source_query_id": "H008"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "dws_channel_daily_roi",
+        "upstream_col": "net",
+        "downstream_col": "net",
+        "source_query_id": "H008"
+      },
+      {
+        "upstream_table": "ods_ad_click_log",
+        "downstream_table": "dws_channel_daily_roi",
+        "upstream_col": "cost",
+        "downstream_col": "cost",
+        "source_query_id": "H008"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dws_item_daily_economy",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H009"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dws_item_daily_economy",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H009"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dws_item_daily_economy",
+        "upstream_col": "item",
+        "downstream_col": "item",
+        "source_query_id": "H009"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dws_item_daily_economy",
+        "upstream_col": "qty",
+        "downstream_col": "produced",
+        "source_query_id": "H009"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dws_item_daily_economy",
+        "upstream_col": "qty",
+        "downstream_col": "consumed",
+        "source_query_id": "H009"
+      },
+      {
+        "upstream_table": "ods_item_flow_log",
+        "downstream_table": "dws_item_daily_economy",
+        "upstream_col": "qty",
+        "downstream_col": "balance",
+        "source_query_id": "H009"
+      },
+      {
+        "upstream_table": "dwd_guild_member_snapshot",
+        "downstream_table": "dws_guild_weekly_rank",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H010"
+      },
+      {
+        "upstream_table": "dwd_pvp_match_detail",
+        "downstream_table": "dws_guild_weekly_rank",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H010"
+      },
+      {
+        "upstream_table": "ods_guild_event_log",
+        "downstream_table": "dws_guild_weekly_rank",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H010"
+      },
+      {
+        "upstream_table": "dwd_guild_member_snapshot",
+        "downstream_table": "dws_guild_weekly_rank",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H010"
+      },
+      {
+        "upstream_table": "dwd_guild_member_snapshot",
+        "downstream_table": "dws_guild_weekly_rank",
+        "upstream_col": "guild_id",
+        "downstream_col": "guild_id",
+        "source_query_id": "H010"
+      },
+      {
+        "upstream_table": "dwd_guild_member_snapshot",
+        "downstream_table": "dws_guild_weekly_rank",
+        "upstream_col": "user_id",
+        "downstream_col": "members",
+        "source_query_id": "H010"
+      },
+      {
+        "upstream_table": "dwd_pvp_match_detail",
+        "downstream_table": "dws_guild_weekly_rank",
+        "upstream_col": "score",
+        "downstream_col": "score",
+        "source_query_id": "H010"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dws_server_daily_health",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H011"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dws_server_daily_health",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H011"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dws_server_daily_health",
+        "upstream_col": "server_id",
+        "downstream_col": "server_id",
+        "source_query_id": "H011"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dws_server_daily_health",
+        "upstream_col": "online",
+        "downstream_col": "peak",
+        "source_query_id": "H011"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dws_server_daily_health",
+        "upstream_col": "is_up",
+        "downstream_col": "healthy",
+        "source_query_id": "H011"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dws_server_daily_health",
+        "upstream_col": "latency_ms",
+        "downstream_col": "avg_ms",
+        "source_query_id": "H011"
+      },
+      {
+        "upstream_table": "dwd_activity_participate",
+        "downstream_table": "dws_activity_funnel_daily",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H012"
+      },
+      {
+        "upstream_table": "dwd_activity_participate",
+        "downstream_table": "dws_activity_funnel_daily",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H012"
+      },
+      {
+        "upstream_table": "dwd_activity_participate",
+        "downstream_table": "dws_activity_funnel_daily",
+        "upstream_col": "activity",
+        "downstream_col": "activity",
+        "source_query_id": "H012"
+      },
+      {
+        "upstream_table": "dwd_activity_participate",
+        "downstream_table": "dws_activity_funnel_daily",
+        "upstream_col": "user_id",
+        "downstream_col": "exposed",
+        "source_query_id": "H012"
+      },
+      {
+        "upstream_table": "dwd_activity_participate",
+        "downstream_table": "dws_activity_funnel_daily",
+        "upstream_col": "joined",
+        "downstream_col": "participants",
+        "source_query_id": "H012"
+      },
+      {
+        "upstream_table": "dwd_activity_participate",
+        "downstream_table": "dws_activity_funnel_daily",
+        "upstream_col": "user_id",
+        "downstream_col": "participants",
+        "source_query_id": "H012"
+      },
+      {
+        "upstream_table": "dwd_activity_participate",
+        "downstream_table": "dws_activity_funnel_daily",
+        "upstream_col": "completed",
+        "downstream_col": "finishers",
+        "source_query_id": "H012"
+      },
+      {
+        "upstream_table": "dwd_activity_participate",
+        "downstream_table": "dws_activity_funnel_daily",
+        "upstream_col": "user_id",
+        "downstream_col": "finishers",
+        "source_query_id": "H012"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "dws_abtest_exposure_daily",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H013"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "dws_abtest_exposure_daily",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H013"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "dws_abtest_exposure_daily",
+        "upstream_col": "reg_day",
+        "downstream_col": "day",
+        "source_query_id": "H013"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "dws_abtest_exposure_daily",
+        "upstream_col": "ab_group",
+        "downstream_col": "ab_group",
+        "source_query_id": "H013"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "dws_abtest_exposure_daily",
+        "upstream_col": "paid",
+        "downstream_col": "payers",
+        "source_query_id": "H013"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "dws_abtest_exposure_daily",
+        "upstream_col": "gross",
+        "downstream_col": "gross",
+        "source_query_id": "H013"
+      },
+      {
+        "upstream_table": "dwd_user_daily_login",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": "reg_day",
+        "downstream_col": "reg_day",
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "dwd_user_daily_login",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": "user_id",
+        "downstream_col": "d1",
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": "reg_day",
+        "downstream_col": "d1",
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": "day",
+        "downstream_col": "d1",
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "dwd_user_daily_login",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": "user_id",
+        "downstream_col": "d7",
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": "reg_day",
+        "downstream_col": "d7",
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "dws_retention_cohort_base",
+        "upstream_col": "day",
+        "downstream_col": "d7",
+        "source_query_id": "H014"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_kpi_daily_overview",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H015"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_kpi_daily_overview",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H015"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_kpi_daily_overview",
+        "upstream_col": "paid",
+        "downstream_col": "payers",
+        "source_query_id": "H015"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_kpi_daily_overview",
+        "upstream_col": "gross",
+        "downstream_col": "gross",
+        "source_query_id": "H015"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_kpi_daily_overview",
+        "upstream_col": "net",
+        "downstream_col": "net",
+        "source_query_id": "H015"
+      },
+      {
+        "upstream_table": "dwd_channel_attribution",
+        "downstream_table": "ads_channel_ltv_report",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H016"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "ads_channel_ltv_report",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H016"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_channel_ltv_report",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H016"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "ads_channel_ltv_report",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H016"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "ads_channel_ltv_report",
+        "upstream_col": "reg_day",
+        "downstream_col": "reg_day",
+        "source_query_id": "H016"
+      },
+      {
+        "upstream_table": "dwd_channel_attribution",
+        "downstream_table": "ads_channel_ltv_report",
+        "upstream_col": "channel",
+        "downstream_col": "channel",
+        "source_query_id": "H016"
+      },
+      {
+        "upstream_table": "dwd_user_profile",
+        "downstream_table": "ads_channel_ltv_report",
+        "upstream_col": "user_id",
+        "downstream_col": "installs",
+        "source_query_id": "H016"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_channel_ltv_report",
+        "upstream_col": "net",
+        "downstream_col": "net7",
+        "source_query_id": "H016"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_whale_churn_alert",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H017"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "ads_whale_churn_alert",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H017"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_whale_churn_alert",
+        "upstream_col": "user_id",
+        "downstream_col": "user_id",
+        "source_query_id": "H017"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_whale_churn_alert",
+        "upstream_col": "day",
+        "downstream_col": "last_day",
+        "source_query_id": "H017"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_whale_churn_alert",
+        "upstream_col": "day",
+        "downstream_col": "idle_days",
+        "source_query_id": "H017"
+      },
+      {
+        "upstream_table": "ods_server_heartbeat_log",
+        "downstream_table": "ads_whale_churn_alert",
+        "upstream_col": "day",
+        "downstream_col": "idle_days",
+        "source_query_id": "H017"
+      },
+      {
+        "upstream_table": "dws_user_daily_metrics",
+        "downstream_table": "ads_whale_churn_alert",
+        "upstream_col": "net",
+        "downstream_col": "net",
+        "source_query_id": "H017"
+      },
+      {
+        "upstream_table": "dws_item_daily_economy",
+        "downstream_table": "ads_economy_inflation_daily",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H018"
+      },
+      {
+        "upstream_table": "dws_item_daily_economy",
+        "downstream_table": "ads_economy_inflation_daily",
+        "upstream_col": "day",
+        "downstream_col": "day",
+        "source_query_id": "H018"
+      },
+      {
+        "upstream_table": "dws_item_daily_economy",
+        "downstream_table": "ads_economy_inflation_daily",
+        "upstream_col": "item",
+        "downstream_col": "item",
+        "source_query_id": "H018"
+      },
+      {
+        "upstream_table": "dws_item_daily_economy",
+        "downstream_table": "ads_economy_inflation_daily",
+        "upstream_col": "balance",
+        "downstream_col": "balance",
+        "source_query_id": "H018"
+      },
+      {
+        "upstream_table": "dws_item_daily_economy",
+        "downstream_table": "ads_economy_inflation_daily",
+        "upstream_col": "consumed",
+        "downstream_col": "supply_ratio",
+        "source_query_id": "H018"
+      },
+      {
+        "upstream_table": "dws_item_daily_economy",
+        "downstream_table": "ads_economy_inflation_daily",
+        "upstream_col": "produced",
+        "downstream_col": "supply_ratio",
+        "source_query_id": "H018"
+      },
+      {
+        "upstream_table": "dws_abtest_exposure_daily",
+        "downstream_table": "ads_abtest_lift_summary",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H019"
+      },
+      {
+        "upstream_table": "dws_abtest_exposure_daily",
+        "downstream_table": "ads_abtest_lift_summary",
+        "upstream_col": "ab_group",
+        "downstream_col": "ab_group",
+        "source_query_id": "H019"
+      },
+      {
+        "upstream_table": "dws_abtest_exposure_daily",
+        "downstream_table": "ads_abtest_lift_summary",
+        "upstream_col": "exposed",
+        "downstream_col": "exposed",
+        "source_query_id": "H019"
+      },
+      {
+        "upstream_table": "dws_abtest_exposure_daily",
+        "downstream_table": "ads_abtest_lift_summary",
+        "upstream_col": "payers",
+        "downstream_col": "payers",
+        "source_query_id": "H019"
+      },
+      {
+        "upstream_table": "dws_abtest_exposure_daily",
+        "downstream_table": "ads_abtest_lift_summary",
+        "upstream_col": "exposed",
+        "downstream_col": "rate",
+        "source_query_id": "H019"
+      },
+      {
+        "upstream_table": "dws_abtest_exposure_daily",
+        "downstream_table": "ads_abtest_lift_summary",
+        "upstream_col": "payers",
+        "downstream_col": "rate",
+        "source_query_id": "H019"
+      },
+      {
+        "upstream_table": "dws_abtest_exposure_daily",
+        "downstream_table": "ads_abtest_lift_summary",
+        "upstream_col": "exposed",
+        "downstream_col": "lift",
+        "source_query_id": "H019"
+      },
+      {
+        "upstream_table": "dws_abtest_exposure_daily",
+        "downstream_table": "ads_abtest_lift_summary",
+        "upstream_col": "payers",
+        "downstream_col": "lift",
+        "source_query_id": "H019"
+      },
+      {
+        "upstream_table": "dws_server_daily_health",
+        "downstream_table": "ads_server_capacity_report",
+        "upstream_col": null,
+        "downstream_col": null,
+        "source_query_id": "H020"
+      },
+      {
+        "upstream_table": "dws_server_daily_health",
+        "downstream_table": "ads_server_capacity_report",
+        "upstream_col": "server_id",
+        "downstream_col": "server_id",
+        "source_query_id": "H020"
+      },
+      {
+        "upstream_table": "dws_server_daily_health",
+        "downstream_table": "ads_server_capacity_report",
+        "upstream_col": "peak",
+        "downstream_col": "peak",
+        "source_query_id": "H020"
+      },
+      {
+        "upstream_table": "dws_server_daily_health",
+        "downstream_table": "ads_server_capacity_report",
+        "upstream_col": "peak",
+        "downstream_col": "overload_days",
+        "source_query_id": "H020"
+      }
+    ],
+    "joins": [
+      {
+        "left_table": "dwd_channel_attribution",
+        "left_col": "user_id",
+        "right_table": "dwd_user_profile",
+        "right_col": "user_id",
+        "frequency": 3
+      },
+      {
+        "left_table": "dwd_user_daily_login",
+        "left_col": "user_id",
+        "right_table": "dwd_user_profile",
+        "right_col": "user_id",
+        "frequency": 3
+      },
+      {
+        "left_table": "dwd_user_profile",
+        "left_col": "user_id",
+        "right_table": "dws_user_daily_metrics",
+        "right_col": "user_id",
+        "frequency": 3
+      },
+      {
+        "left_table": "dwd_channel_attribution",
+        "left_col": "channel",
+        "right_table": "ods_ad_click_log",
+        "right_col": "channel",
+        "frequency": 2
+      },
+      {
+        "left_table": "dwd_channel_attribution",
+        "left_col": "user_id",
+        "right_table": "dws_user_daily_metrics",
+        "right_col": "user_id",
+        "frequency": 2
+      },
+      {
+        "left_table": "dwd_payment_detail",
+        "left_col": "user_id",
+        "right_table": "dwd_user_profile",
+        "right_col": "user_id",
+        "frequency": 2
+      },
+      {
+        "left_table": "dwd_user_profile",
+        "left_col": "reg_day",
+        "right_table": "dws_user_daily_metrics",
+        "right_col": "day",
+        "frequency": 2
+      },
+      {
+        "left_table": "dws_user_daily_metrics",
+        "left_col": "day",
+        "right_table": "ods_ad_click_log",
+        "right_col": "day",
+        "frequency": 2
+      },
+      {
+        "left_table": "ods_payment_order_log",
+        "left_col": "order_id",
+        "right_table": "ods_refund_log",
+        "right_col": "order_id",
+        "frequency": 2
+      },
+      {
+        "left_table": "ads_economy_inflation_daily",
+        "left_col": "day",
+        "right_table": "dws_item_daily_economy",
+        "right_col": "day",
+        "frequency": 1
+      },
+      {
+        "left_table": "ads_economy_inflation_daily",
+        "left_col": "item",
+        "right_table": "dws_item_daily_economy",
+        "right_col": "item",
+        "frequency": 1
+      },
+      {
+        "left_table": "ads_server_capacity_report",
+        "left_col": "server_id",
+        "right_table": "dws_server_daily_health",
+        "right_col": "server_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "ads_whale_churn_alert",
+        "left_col": "user_id",
+        "right_table": "dwd_channel_attribution",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_activity_participate",
+        "left_col": "day",
+        "right_table": "dwd_user_daily_login",
+        "right_col": "day",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_activity_participate",
+        "left_col": "user_id",
+        "right_table": "dwd_user_daily_login",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_activity_participate",
+        "left_col": "user_id",
+        "right_table": "dwd_user_profile",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_channel_attribution",
+        "left_col": "channel",
+        "right_table": "dwd_channel_attribution",
+        "right_col": "channel",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_channel_attribution",
+        "left_col": "user_id",
+        "right_table": "dwd_item_consume_detail",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_channel_attribution",
+        "left_col": "user_id",
+        "right_table": "dwd_payment_detail",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_channel_attribution",
+        "left_col": "user_id",
+        "right_table": "dwd_quest_complete_detail",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_cs_ticket_detail",
+        "left_col": "day",
+        "right_table": "dwd_guild_member_snapshot",
+        "right_col": "day",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_cs_ticket_detail",
+        "left_col": "user_id",
+        "right_table": "dwd_guild_member_snapshot",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_cs_ticket_detail",
+        "left_col": "user_id",
+        "right_table": "dwd_user_profile",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_guild_member_snapshot",
+        "left_col": "user_id",
+        "right_table": "dwd_pvp_match_detail",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_guild_member_snapshot",
+        "left_col": "user_id",
+        "right_table": "ods_guild_event_log",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_payment_detail",
+        "left_col": "day",
+        "right_table": "dwd_user_daily_login",
+        "right_col": "day",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_payment_detail",
+        "left_col": "day",
+        "right_table": "dwd_user_profile",
+        "right_col": "reg_day",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_payment_detail",
+        "left_col": "user_id",
+        "right_table": "dwd_user_daily_login",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_pvp_match_detail",
+        "left_col": "user_id",
+        "right_table": "dwd_user_profile",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_quest_complete_detail",
+        "left_col": "user_id",
+        "right_table": "dwd_user_profile",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_user_profile",
+        "left_col": "user_id",
+        "right_table": "ods_ad_click_log",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dwd_user_profile",
+        "left_col": "user_id",
+        "right_table": "ods_guild_event_log",
+        "right_col": "user_id",
+        "frequency": 1
+      },
+      {
+        "left_table": "dws_user_daily_metrics",
+        "left_col": "day",
+        "right_table": "dws_user_daily_metrics",
+        "right_col": "day",
+        "frequency": 1
+      },
+      {
+        "left_table": "ods_ad_click_log",
+        "left_col": "channel",
+        "right_table": "ods_ad_click_log",
+        "right_col": "channel",
+        "frequency": 1
+      },
+      {
+        "left_table": "ods_ad_click_log",
+        "left_col": "day",
+        "right_table": "ods_ad_click_log",
+        "right_col": "day",
+        "frequency": 1
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "metric_id": "dau",
+      "name": "日活跃人数",
+      "aliases": [
+        "DAU",
+        "日活"
+      ],
+      "formula_desc": "自然日内登录的去重玩家数",
+      "recommended_tables": [
+        "dwd_user_daily_login",
+        "ads_kpi_daily_overview"
+      ],
+      "caveats": [
+        "同一玩家多次登录仅计一次"
+      ]
+    },
+    {
+      "metric_id": "gross",
+      "name": "支付毛流水",
+      "aliases": [
+        "流水",
+        "充值总额"
+      ],
+      "formula_desc": "成功支付订单面额之和（元）",
+      "recommended_tables": [
+        "ods_payment_order_log",
+        "dwd_payment_detail"
+      ],
+      "caveats": [
+        "包含后来退款订单的原始面额",
+        "排除支付失败订单"
+      ]
+    },
+    {
+      "metric_id": "net",
+      "name": "净付费收入",
+      "aliases": [
+        "净收入",
+        "净流水"
+      ],
+      "formula_desc": "成功支付面额减观察期内实际退款，归属下单日",
+      "recommended_tables": [
+        "dwd_payment_detail",
+        "ods_refund_log"
+      ],
+      "caveats": [
+        "部分退款只扣实际退款额",
+        "结算现金流按退款日另算"
+      ]
+    },
+    {
+      "metric_id": "arpu",
+      "name": "活跃用户平均收入",
+      "aliases": [
+        "ARPU",
+        "每活跃用户收入"
+      ],
+      "formula_desc": "每日净收入 / 当日去重登录人数",
+      "recommended_tables": [
+        "ads_kpi_daily_overview",
+        "dws_user_daily_metrics"
+      ],
+      "caveats": [
+        "多人多日合并须明确按人或人日",
+        "包含未付费用户"
+      ]
+    },
+    {
+      "metric_id": "arppu",
+      "name": "付费用户平均收入",
+      "aliases": [
+        "ARPPU",
+        "付费客单用户收入"
+      ],
+      "formula_desc": "每日净收入 / 当日成功支付去重人数",
+      "recommended_tables": [
+        "ads_kpi_daily_overview",
+        "dwd_payment_detail"
+      ],
+      "caveats": [
+        "全额退款者仍为成功支付者",
+        "分母非订单数"
+      ]
+    },
+    {
+      "metric_id": "penetration",
+      "name": "付费渗透率",
+      "aliases": [
+        "付费率",
+        "支付渗透"
+      ],
+      "formula_desc": "每日成功付费去重人数 / DAU",
+      "recommended_tables": [
+        "dws_user_daily_metrics",
+        "ads_kpi_daily_overview"
+      ],
+      "caveats": [
+        "失败订单不计",
+        "跨日需明确加权粒度"
+      ]
+    },
+    {
+      "metric_id": "d1",
+      "name": "次日留存率",
+      "aliases": [
+        "次留",
+        "D1"
+      ],
+      "formula_desc": "注册日后第1个自然日登录的新玩家 / 该日注册人数",
+      "recommended_tables": [
+        "dws_retention_cohort_base",
+        "dwd_user_daily_login"
+      ],
+      "caveats": [
+        "未到观察日的同期群排除",
+        "只计准确次日回访"
+      ]
+    },
+    {
+      "metric_id": "d7",
+      "name": "七日留存率",
+      "aliases": [
+        "七留",
+        "D7"
+      ],
+      "formula_desc": "注册后第7个自然日登录人数 / 同期注册人数",
+      "recommended_tables": [
+        "dws_retention_cohort_base"
+      ],
+      "caveats": [
+        "未成熟的同期群排除",
+        "并非七日内任意回访"
+      ]
+    },
+    {
+      "metric_id": "ltv7",
+      "name": "七日用户生命周期价值",
+      "aliases": [
+        "LTV7",
+        "七日LTV"
+      ],
+      "formula_desc": "成熟同期群注册日及随后6日净收入 / 全部注册玩家",
+      "recommended_tables": [
+        "ads_channel_ltv_report",
+        "dwd_channel_attribution"
+      ],
+      "caveats": [
+        "排除未观察满7日的注册用户",
+        "含自然渠道"
+      ]
+    },
+    {
+      "metric_id": "roi",
+      "name": "广告投放回报率",
+      "aliases": [
+        "ROI",
+        "投放收益率"
+      ],
+      "formula_desc": "(归因净收入 - 点击成本) / 点击成本",
+      "recommended_tables": [
+        "dws_channel_daily_roi",
+        "dwd_channel_attribution"
+      ],
+      "caveats": [
+        "零成本返回NULL",
+        "日成本按点击日归属"
+      ]
+    },
+    {
+      "metric_id": "refund_rate",
+      "name": "金额退款率",
+      "aliases": [
+        "退款率",
+        "退款金额占比"
+      ],
+      "formula_desc": "成功退款金额 / 成功支付毛流水，按下单同期群",
+      "recommended_tables": [
+        "dwd_payment_detail"
+      ],
+      "caveats": [
+        "并非退款订单数占比"
+      ]
+    },
+    {
+      "metric_id": "funnel",
+      "name": "活动全链路转化率",
+      "aliases": [
+        "曝光完成率",
+        "活动漏斗"
+      ],
+      "formula_desc": "单活动日去重完成人数 / 同活动日去重曝光人数",
+      "recommended_tables": [
+        "dws_activity_funnel_daily"
+      ],
+      "caveats": [
+        "报名到完成转化的分母为报名人数"
+      ]
+    },
+    {
+      "metric_id": "lift",
+      "name": "实验付费相对提升",
+      "aliases": [
+        "AB提升",
+        "相对lift"
+      ],
+      "formula_desc": "实验组注册首日付费率 / 对照组注册首日付费率 - 1",
+      "recommended_tables": [
+        "ads_abtest_lift_summary",
+        "dws_abtest_exposure_daily"
+      ],
+      "caveats": [
+        "A为对照组",
+        "区分相对提升与百分点差"
+      ]
+    },
+    {
+      "metric_id": "supply",
+      "name": "道具供需比",
+      "aliases": [
+        "经济通胀",
+        "产消比"
+      ],
+      "formula_desc": "同种道具产出数量 / 消耗数量",
+      "recommended_tables": [
+        "dws_item_daily_economy",
+        "ads_economy_inflation_daily"
+      ],
+      "caveats": [
+        "消耗量取正值",
+        "零消耗返回NULL"
+      ]
+    },
+    {
+      "metric_id": "availability",
+      "name": "服务可用率",
+      "aliases": [
+        "可用性",
+        "在线率"
+      ],
+      "formula_desc": "正常心跳采样点数 / 总采样点数",
+      "recommended_tables": [
+        "dws_server_daily_health"
+      ],
+      "caveats": [
+        "采样点等间隔",
+        "不可使用峰值在线人数替代"
+      ]
+    }
+  ]
+}

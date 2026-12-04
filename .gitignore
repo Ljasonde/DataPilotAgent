@@ -1,0 +1,12 @@
+.env
+.venv/
+.runtime/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+data/gamedw/*.sqlite*
+outputs/
+web/node_modules/
+web/dist/
+*_Codex开发细则.md

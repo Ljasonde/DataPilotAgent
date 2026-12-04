@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datapilot-agent"
+version = "0.1.0"
+description = "GameDW-32 warehouse benchmark and SQL lineage semantic layer"
+requires-python = ">=3.10"
+dependencies = ["sqlglot>=28.10.1,<29", "pydantic>=2,<3"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "rank-bm25", "jieba", "numpy"]
+mysql = ["PyMySQL>=1.1"]
+retrieval = ["rank-bm25", "jieba", "numpy", "sentence-transformers>=3.4,<6"]
+agent = ["openai", "mcp", "fastapi", "uvicorn", "matplotlib"]
+
+[tool.setuptools.packages.find]
+include = ["datapilot*", "data*", "experiments*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

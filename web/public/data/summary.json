@@ -1,0 +1,1714 @@
+{
+  "mode": "full",
+  "dataset": "data/gamedw/benchmark_gamedw_80.jsonl",
+  "is_mock": false,
+  "question_count": 80,
+  "strategies": {
+    "Baseline_Naive": {
+      "total": 80,
+      "strict_ex": 0.5375,
+      "relaxed_ex": 0.575,
+      "exec_valid_rate": 0.8625,
+      "first_pass_valid_rate": 0.8625,
+      "self_repair_lift": 0.0,
+      "repaired_count": 0,
+      "context_table_recall": 0.8187,
+      "context_full_table_hit": 0.7125,
+      "avg_attempts": 1.0,
+      "avg_tokens": 564.0,
+      "p50_latency_ms": 673.3,
+      "p95_latency_ms": 1212.14
+    },
+    "BM25_OneShot": {
+      "total": 80,
+      "strict_ex": 0.6625,
+      "relaxed_ex": 0.7125,
+      "exec_valid_rate": 0.8875,
+      "first_pass_valid_rate": 0.8875,
+      "self_repair_lift": 0.0,
+      "repaired_count": 0,
+      "context_table_recall": 0.8812,
+      "context_full_table_hit": 0.7875,
+      "avg_attempts": 1.0,
+      "avg_tokens": 1038.8,
+      "p50_latency_ms": 863.48,
+      "p95_latency_ms": 1568.7
+    },
+    "Hybrid_OneShot": {
+      "total": 80,
+      "strict_ex": 0.6625,
+      "relaxed_ex": 0.725,
+      "exec_valid_rate": 0.9875,
+      "first_pass_valid_rate": 0.9875,
+      "self_repair_lift": 0.0,
+      "repaired_count": 0,
+      "context_table_recall": 0.9521,
+      "context_full_table_hit": 0.9,
+      "avg_attempts": 1.0,
+      "avg_tokens": 1514.3,
+      "p50_latency_ms": 1734.41,
+      "p95_latency_ms": 2351.48
+    },
+    "DataPilot_Full": {
+      "total": 80,
+      "strict_ex": 0.675,
+      "relaxed_ex": 0.7375,
+      "exec_valid_rate": 1.0,
+      "first_pass_valid_rate": 0.9875,
+      "self_repair_lift": 0.0125,
+      "repaired_count": 1,
+      "context_table_recall": 0.9521,
+      "context_full_table_hit": 0.9,
+      "avg_attempts": 1.012,
+      "avg_tokens": 1539.2,
+      "p50_latency_ms": 848.08,
+      "p95_latency_ms": 945.4
+    }
+  },
+  "primary_badcases": {
+    "strategy_name": "DataPilot_Full",
+    "total_questions": 80,
+    "passed_strict": 54,
+    "failed_count": 26,
+    "category_counts": {
+      "RETRIEVAL_MISS": 4,
+      "SCHEMA_HALLUCINATION": 0,
+      "SYNTAX_OR_DIALECT_ERROR": 0,
+      "METRIC_CAVEAT_MISS": 10,
+      "EMPTY_OR_TIMEOUT": 0,
+      "LOGIC_MISMATCH": 12
+    },
+    "category_ratios": {
+      "RETRIEVAL_MISS": 0.1538,
+      "SCHEMA_HALLUCINATION": 0.0,
+      "SYNTAX_OR_DIALECT_ERROR": 0.0,
+      "METRIC_CAVEAT_MISS": 0.3846,
+      "EMPTY_OR_TIMEOUT": 0.0,
+      "LOGIC_MISMATCH": 0.4615
+    },
+    "by_difficulty": {
+      "L1_single_table": {
+        "LOGIC_MISMATCH": 2
+      },
+      "L2_multi_join": {
+        "LOGIC_MISMATCH": 4,
+        "RETRIEVAL_MISS": 3
+      },
+      "L3_window_cte": {
+        "LOGIC_MISMATCH": 6
+      },
+      "L4_metric_trap": {
+        "METRIC_CAVEAT_MISS": 10,
+        "RETRIEVAL_MISS": 1
+      }
+    },
+    "items": [
+      {
+        "question_id": "GDW-012",
+        "difficulty": "L1_single_table",
+        "category": "LOGIC_MISMATCH",
+        "question": "胜局和败局的平均竞技积分分别是多少？",
+        "missing_tables": [],
+        "final_sql": "SELECT CASE WHEN won = 1 THEN 'win' ELSE 'loss' END AS result, AVG(score) AS avg_score FROM dwd_pvp_match_detail GROUP BY won",
+        "detail": "SQL 可执行但结果集不一致: value_mismatch"
+      },
+      {
+        "question_id": "GDW-019",
+        "difficulty": "L1_single_table",
+        "category": "LOGIC_MISMATCH",
+        "question": "逐项列出观察期内每个活动单日最多的报名人数。",
+        "missing_tables": [],
+        "final_sql": "SELECT day, activity, MAX(participants) AS max_participants FROM dws_activity_funnel_daily GROUP BY day, activity ORDER BY day, activity",
+        "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=3, pred=210"
+      },
+      {
+        "question_id": "GDW-024",
+        "difficulty": "L2_multi_join",
+        "category": "LOGIC_MISMATCH",
+        "question": "各末次归因渠道带来的玩家，一共成功支付过多少笔订单？",
+        "missing_tables": [],
+        "final_sql": "SELECT COALESCE(ca.channel, 'organic') AS channel, COUNT(DISTINCT pd.order_id) AS paid_order_cnt FROM dwd_payment_detail AS pd JOIN dwd_user_profile AS up ON up.user_id = pd.user_id LEFT JOIN dwd_channel_attribution AS ca ON ca.user_id = up.user_id WHERE pd.status = 'PAID' GROUP BY COALESCE(ca.channel, 'organic') ORDER BY paid_order_cnt DESC",
+        "detail": "SQL 可执行但结果集不一致: value_mismatch"
+      },
+      {
+        "question_id": "GDW-026",
+        "difficulty": "L2_multi_join",
+        "category": "LOGIC_MISMATCH",
+        "question": "获得活动曝光当天，报名者与未报名者各自平均在线多少分钟？每次曝光权重相同。",
+        "missing_tables": [],
+        "final_sql": "WITH exposure AS (SELECT user_id, day, MAX(joined) AS joined FROM dwd_activity_participate GROUP BY user_id, day) SELECT CASE WHEN e.joined = 1 THEN '报名者' ELSE '未报名者' END AS group_name, COUNT(*) AS exposure_cnt, AVG(l.minutes) AS avg_minutes FROM exposure AS e JOIN dwd_user_daily_login AS l ON l.user_id = e.user_id AND l.day = e.day GROUP BY CASE WHEN e.joined = 1 THEN '报名者' ELSE '未报名者' END",
+        "detail": "SQL 可执行但结果集不一致: value_mismatch_with_extra_columns"
+      },
+      {
+        "question_id": "GDW-028",
+        "difficulty": "L2_multi_join",
+        "category": "LOGIC_MISMATCH",
+        "question": "不同实验桶的排位胜率分别是多少？以玩家对局为单位。",
+        "missing_tables": [],
+        "final_sql": "SELECT p.ab_group, COUNT(*) AS matches, SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) AS wins, 1.0 * SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS win_rate FROM dwd_pvp_match_detail AS m JOIN dwd_user_profile AS p ON m.user_id = p.user_id WHERE m.mode = '排位' GROUP BY p.ab_group ORDER BY p.ab_group",
+        "detail": "SQL 可执行但结果集不一致: relaxed_extra_columns: gold=2, pred=4"
+      },
+      {
+        "question_id": "GDW-030",
+        "difficulty": "L2_multi_join",
+        "category": "LOGIC_MISMATCH",
+        "question": "每个渠道最终归因的触点，平均比玩家注册早几天？只算有归因点击的玩家。",
+        "missing_tables": [],
+        "final_sql": "WITH first_click AS (SELECT user_id, MIN(day) AS first_click_day FROM ods_ad_click_log GROUP BY user_id) SELECT a.channel, AVG(JULIANDAY(p.reg_day) - JULIANDAY(fc.first_click_day)) AS avg_days_before_reg FROM dwd_channel_attribution AS a JOIN dwd_user_profile AS p ON p.user_id = a.user_id JOIN first_click AS fc ON fc.user_id = a.user_id GROUP BY a.channel",
+        "detail": "SQL 可执行但结果集不一致: value_mismatch"
+      },
+      {
+        "question_id": "GDW-031",
+        "difficulty": "L2_multi_join",
+        "category": "RETRIEVAL_MISS",
+        "question": "按活动和渠道统计完成活动的去重玩家数。",
+        "missing_tables": [
+          "dwd_channel_attribution"
+        ],
+        "final_sql": "SELECT ap.activity, ac.channel, COUNT(DISTINCT ap.user_id) AS completed_users FROM dwd_activity_participate AS ap JOIN dwd_user_profile AS up ON ap.user_id = up.user_id JOIN ods_ad_click_log AS ac ON up.user_id = ac.user_id WHERE ap.completed = 1 GROUP BY ap.activity, ac.channel ORDER BY ap.activity, ac.channel",
+        "detail": "未召回目标表: dwd_channel_attribution"
+      },
+      {
+        "question_id": "GDW-037",
+        "difficulty": "L2_multi_join",
+        "category": "RETRIEVAL_MISS",
+        "question": "按渠道统计在同一天出现过排位胜局和客服工单的去重玩家人数。",
+        "missing_tables": [
+          "dwd_channel_attribution"
+        ],
+        "final_sql": "WITH pvp_winners AS (SELECT DISTINCT user_id, day FROM dwd_pvp_match_detail WHERE mode = '排位' AND won = 1), ticket_users AS (SELECT DISTINCT user_id, day FROM dwd_cs_ticket_detail), same_day_users AS (SELECT p.user_id, p.day FROM pvp_winners AS p JOIN ticket_users AS t ON p.user_id = t.user_id AND p.day = t.day), user_channel AS (SELECT user_id, channel FROM (SELECT user_id, channel, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day, click_id) AS rn FROM ods_ad_click_log) WHERE rn = 1) SELECT uc.channel, COUNT(DISTINCT s.user_id) AS player_cnt FROM same_day_users AS s JOIN user_channel AS uc ON s.user_id = uc.user_id GROUP BY uc.channel ORDER BY player_cnt DESC",
+        "detail": "未召回目标表: dwd_channel_attribution"
+      },
+      {
+        "question_id": "GDW-040",
+        "difficulty": "L2_multi_join",
+        "category": "RETRIEVAL_MISS",
+        "question": "同一日出现过道具消耗的任务完成人次有多少？按任务类型汇总，一次任务只计一次。",
+        "missing_tables": [
+          "dwd_quest_complete_detail"
+        ],
+        "final_sql": "SELECT t.task_type, COUNT(DISTINCT t.user_id || '|' || t.day) AS finisher_cnt FROM (SELECT user_id, day, '道具消耗' AS task_type FROM dwd_item_consume_detail WHERE consumed > 0) AS t GROUP BY t.task_type",
+        "detail": "未召回目标表: dwd_quest_complete_detail"
+      },
+      {
+        "question_id": "GDW-041",
+        "difficulty": "L3_window_cte",
+        "category": "LOGIC_MISMATCH",
+        "question": "每周竞技积分最高的两个公会是哪两个？列周结算日、公会和积分，同分取公会编号较小者。",
+        "missing_tables": [],
+        "final_sql": "SELECT day, guild_id, score FROM dws_guild_weekly_rank ORDER BY day ASC, score DESC, guild_id ASC",
+        "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=20, pred=159"
+      },
+      {
+        "question_id": "GDW-042",
+        "difficulty": "L3_window_cte",
+        "category": "LOGIC_MISMATCH",
+        "question": "各服峰值在线排名前两档的日期有哪些？保留并列，给出服务器、日期、峰值及名次。",
+        "missing_tables": [],
+        "final_sql": "WITH ranked AS (SELECT day, server_id, peak, DENSE_RANK() OVER (PARTITION BY day ORDER BY peak DESC) AS rnk FROM dws_server_daily_health) SELECT server_id, day, peak, rnk FROM ranked WHERE rnk <= 2 ORDER BY day, rnk, server_id",
+        "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=8, pred=151"
+      },
+      {
+        "question_id": "GDW-046",
+        "difficulty": "L3_window_cte",
+        "category": "LOGIC_MISMATCH",
+        "question": "各渠道按全期净收入从高到低排序，列渠道、净收入和累计占总净收入的比例。并列按渠道名。",
+        "missing_tables": [],
+        "final_sql": "WITH channel_net AS (SELECT channel, SUM(net) AS net FROM dws_channel_daily_roi GROUP BY channel), total AS (SELECT SUM(net) AS total_net FROM channel_net) SELECT c.channel, c.net, 1.0 * c.net / NULLIF(t.total_net, 0) AS share_of_total FROM channel_net AS c CROSS JOIN total AS t ORDER BY c.net DESC, c.channel ASC",
+        "detail": "SQL 可执行但结果集不一致: value_mismatch"
+      },
+      {
+        "question_id": "GDW-047",
+        "difficulty": "L3_window_cte",
+        "category": "LOGIC_MISMATCH",
+        "question": "有多笔成功支付的玩家，其首次和第二次成功支付间隔的平均自然日数是多少？同日按订单号排序。",
+        "missing_tables": [],
+        "final_sql": "WITH paid_orders AS (SELECT user_id, day, order_id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day, order_id) AS rn FROM dwd_payment_detail WHERE status = 'PAID'), intervals AS (SELECT p1.user_id, CAST(JULIANDAY(p2.day) - JULIANDAY(p1.day) AS INTEGER) AS gap_days FROM paid_orders AS p1 JOIN paid_orders AS p2 ON p1.user_id = p2.user_id AND p1.rn = 1 AND p2.rn = 2) SELECT AVG(1.0 * gap_days) AS avg_days_between_first_and_second_paid FROM intervals",
+        "detail": "SQL 可执行但结果集不一致: value_mismatch"
+      },
+      {
+        "question_id": "GDW-051",
+        "difficulty": "L3_window_cte",
+        "category": "LOGIC_MISMATCH",
+        "question": "按月找出支付失败笔数最多的日期，给出月份、日期、笔数；并列时取最早日期。",
+        "missing_tables": [],
+        "final_sql": "SELECT STRFTIME('%Y-%m', day) AS month, day, COUNT(*) AS failed_orders FROM ods_payment_order_log WHERE pay_status <> 'SUCCESS' GROUP BY day ORDER BY month, failed_orders DESC, day ASC",
+        "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=3, pred=59"
+      },
+      {
+        "question_id": "GDW-059",
+        "difficulty": "L3_window_cte",
+        "category": "LOGIC_MISMATCH",
+        "question": "有过支付类客服工单的玩家中，多少人在首张支付工单的次日仍登录？",
+        "missing_tables": [],
+        "final_sql": "WITH pay_tickets AS (SELECT t.user_id, t.day AS ticket_day, ROW_NUMBER() OVER (PARTITION BY t.user_id ORDER BY t.day ASC, t.ticket_id ASC) AS rn FROM dwd_cs_ticket_detail AS t WHERE t.category = '支付'), first_pay_ticket AS (SELECT user_id, ticket_day FROM pay_tickets WHERE rn = 1) SELECT COUNT(DISTINCT f.user_id) AS players_with_pay_ticket, COUNT(DISTINCT CASE WHEN NOT l.user_id IS NULL THEN f.user_id END) AS players_logged_in_next_day, 1.0 * COUNT(DISTINCT CASE WHEN NOT l.user_id IS NULL THEN f.user_id END) / NULLIF(COUNT(DISTINCT f.user_id), 0) AS next_day_login_rate FROM first_pay_ticket AS f LEFT JOIN dwd_user_daily_login AS l ON l.user_id = f.user_id AND l.day = DATE(f.ticket_day, '+1 day')",
+        "detail": "SQL 可执行但结果集不一致: relaxed_extra_columns: gold=1, pred=3"
+      },
+      {
+        "question_id": "GDW-061",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "按下单月份统计净付费收入，成功订单扣实际退款，部分退款也要计入。",
+        "missing_tables": [],
+        "final_sql": "SELECT SUBSTRING(day, 1, 7) AS order_month, SUM(net) AS net_revenue FROM dwd_payment_detail WHERE status = 'PAID' GROUP BY SUBSTRING(day, 1, 7) ORDER BY order_month",
+        "detail": "口径陷阱结果不匹配: value_mismatch"
+      },
+      {
+        "question_id": "GDW-062",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "按现金发生日计算每天实际收进的充值减当天退回的现金，列所有有收付的日期和金额。",
+        "missing_tables": [],
+        "final_sql": "WITH cash_in AS (SELECT day, SUM(amount) AS amt FROM ods_payment_order_log WHERE pay_status = 'SUCCESS' GROUP BY day), cash_out AS (SELECT day, SUM(refund) AS amt FROM ods_refund_log GROUP BY day), all_days AS (SELECT day FROM cash_in UNION SELECT day FROM cash_out) SELECT d.day, COALESCE(ci.amt, 0) AS cash_in, COALESCE(co.amt, 0) AS cash_out, COALESCE(ci.amt, 0) - COALESCE(co.amt, 0) AS net_cash FROM all_days AS d LEFT JOIN cash_in AS ci ON ci.day = d.day LEFT JOIN cash_out AS co ON co.day = d.day WHERE COALESCE(ci.amt, 0) <> 0 OR COALESCE(co.amt, 0) <> 0 ORDER BY d.day",
+        "detail": "口径陷阱结果不匹配: relaxed_extra_columns: gold=2, pred=4"
+      },
+      {
+        "question_id": "GDW-064",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "全期按付费玩家去重计算净 ARPPU，包含成功支付后全额退款的玩家。",
+        "missing_tables": [],
+        "final_sql": "SELECT 1.0 * SUM(net) / NULLIF(COUNT(DISTINCT user_id), 0) AS arppu FROM dwd_payment_detail WHERE status = 'PAID'",
+        "detail": "口径陷阱结果不匹配: value_mismatch"
+      },
+      {
+        "question_id": "GDW-067",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "注册后恰好第七天回访的留存率，按注册月份拆分，剔除观察不足的用户。",
+        "missing_tables": [],
+        "final_sql": "WITH cohort AS (SELECT SUBSTRING(reg_day, 1, 7) AS reg_month, COUNT(*) AS installs, SUM(CASE WHEN NOT d7 IS NULL THEN 1 ELSE 0 END) AS mature_users, SUM(CASE WHEN NOT d7 IS NULL THEN d7 ELSE 0 END) AS d7_users FROM dws_retention_cohort_base GROUP BY SUBSTRING(reg_day, 1, 7)) SELECT reg_month, mature_users, d7_users, 1.0 * d7_users / NULLIF(mature_users, 0) AS d7_retention_rate FROM cohort WHERE mature_users > 0 ORDER BY reg_month",
+        "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+      },
+      {
+        "question_id": "GDW-068",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "从注册日算起七个自然日，各归因渠道的成熟新用户平均净 LTV 是多少？",
+        "missing_tables": [],
+        "final_sql": "SELECT channel, SUM(net7) AS total_net7, SUM(installs) AS total_installs, 1.0 * SUM(net7) / NULLIF(SUM(installs), 0) AS avg_net_ltv_7d FROM ads_channel_ltv_report WHERE NOT net7 IS NULL GROUP BY channel ORDER BY avg_net_ltv_7d DESC",
+        "detail": "口径陷阱结果不匹配: relaxed_extra_columns: gold=2, pred=4"
+      },
+      {
+        "question_id": "GDW-070",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "有实际投放成本的渠道，全期以净利润除以点击成本计算的 ROI 各是多少？这里只扣投放成本。",
+        "missing_tables": [],
+        "final_sql": "SELECT channel, 1.0 * SUM(net) / NULLIF(SUM(cost), 0) AS roi FROM dws_channel_daily_roi GROUP BY channel HAVING SUM(cost) > 0 ORDER BY roi DESC",
+        "detail": "口径陷阱结果不匹配: value_mismatch"
+      },
+      {
+        "question_id": "GDW-071",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "全期按金额计的退款率是多少？分母是支付成功的原始面额。",
+        "missing_tables": [],
+        "final_sql": "SELECT 1.0 * SUM(refund) / NULLIF(SUM(amount), 0) AS refund_amount_rate FROM dwd_payment_detail WHERE status = 'PAID'",
+        "detail": "口径陷阱结果不匹配: value_mismatch"
+      },
+      {
+        "question_id": "GDW-072",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "成功支付的订单中，有退款的订单占比是多少？全退和部分退款都算。",
+        "missing_tables": [],
+        "final_sql": "SELECT 1.0 * COUNT(DISTINCT CASE WHEN refund > 0 THEN order_id END) / NULLIF(COUNT(DISTINCT order_id), 0) AS refund_order_ratio FROM dwd_payment_detail WHERE status = 'PAID'",
+        "detail": "口径陷阱结果不匹配: value_mismatch"
+      },
+      {
+        "question_id": "GDW-074",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "实验 B 相对 A 的注册首日付费率提升是多少？输出相对提升以及百分点差两个数。",
+        "missing_tables": [],
+        "final_sql": "SELECT MAX(CASE WHEN ab_group = 'B' THEN rate END) AS rate_b, MAX(CASE WHEN ab_group = 'A' THEN rate END) AS rate_a, MAX(CASE WHEN ab_group = 'B' THEN rate END) - MAX(CASE WHEN ab_group = 'A' THEN rate END) AS pp_diff, 1.0 * (MAX(CASE WHEN ab_group = 'B' THEN rate END) - MAX(CASE WHEN ab_group = 'A' THEN rate END)) / NULLIF(MAX(CASE WHEN ab_group = 'A' THEN rate END), 0) AS relative_lift FROM ads_abtest_lift_summary WHERE ab_group IN ('A', 'B')",
+        "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+      },
+      {
+        "question_id": "GDW-078",
+        "difficulty": "L4_metric_trap",
+        "category": "METRIC_CAVEAT_MISS",
+        "question": "每种系统的玩家注册首日付费转化率各是多少？仅看成功订单，一个玩家至多计一次。",
+        "missing_tables": [],
+        "final_sql": "WITH first_day_payers AS (SELECT p.os, COUNT(DISTINCT p.user_id) AS registered_users, COUNT(DISTINCT CASE WHEN NOT d.user_id IS NULL THEN p.user_id END) AS payers FROM dwd_user_profile AS p LEFT JOIN (SELECT DISTINCT user_id, day FROM dwd_payment_detail WHERE status = 'PAID') AS d ON d.user_id = p.user_id AND d.day = p.reg_day GROUP BY p.os) SELECT os, registered_users, payers, 1.0 * payers / NULLIF(registered_users, 0) AS first_day_payment_rate FROM first_day_payers ORDER BY os",
+        "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+      },
+      {
+        "question_id": "GDW-079",
+        "difficulty": "L4_metric_trap",
+        "category": "RETRIEVAL_MISS",
+        "question": "按全期玩家去重统计各渠道成功付费渗透率，分母为该渠道全部注册玩家。",
+        "missing_tables": [
+          "dwd_payment_detail"
+        ],
+        "final_sql": "WITH channel_users AS (SELECT DISTINCT ca.user_id, COALESCE(ca.channel, 'organic') AS channel FROM dwd_channel_attribution AS ca), payer_users AS (SELECT DISTINCT user_id FROM dws_user_daily_metrics WHERE paid = 1) SELECT cu.channel, COUNT(DISTINCT cu.user_id) AS total_users, COUNT(DISTINCT pu.user_id) AS payer_users, 1.0 * COUNT(DISTINCT pu.user_id) / NULLIF(COUNT(DISTINCT cu.user_id), 0) AS pay_penetration FROM channel_users AS cu LEFT JOIN payer_users AS pu ON cu.user_id = pu.user_id GROUP BY cu.channel ORDER BY pay_penetration DESC",
+        "detail": "未召回目标表: dwd_payment_detail"
+      }
+    ]
+  },
+  "all_badcases": {
+    "Baseline_Naive": {
+      "strategy_name": "Baseline_Naive",
+      "total_questions": 80,
+      "passed_strict": 43,
+      "failed_count": 37,
+      "category_counts": {
+        "RETRIEVAL_MISS": 20,
+        "SCHEMA_HALLUCINATION": 2,
+        "SYNTAX_OR_DIALECT_ERROR": 0,
+        "METRIC_CAVEAT_MISS": 5,
+        "EMPTY_OR_TIMEOUT": 3,
+        "LOGIC_MISMATCH": 7
+      },
+      "category_ratios": {
+        "RETRIEVAL_MISS": 0.5405,
+        "SCHEMA_HALLUCINATION": 0.0541,
+        "SYNTAX_OR_DIALECT_ERROR": 0.0,
+        "METRIC_CAVEAT_MISS": 0.1351,
+        "EMPTY_OR_TIMEOUT": 0.0811,
+        "LOGIC_MISMATCH": 0.1892
+      },
+      "by_difficulty": {
+        "L1_single_table": {
+          "EMPTY_OR_TIMEOUT": 1,
+          "LOGIC_MISMATCH": 3
+        },
+        "L2_multi_join": {
+          "RETRIEVAL_MISS": 14,
+          "LOGIC_MISMATCH": 2
+        },
+        "L3_window_cte": {
+          "LOGIC_MISMATCH": 2,
+          "RETRIEVAL_MISS": 3,
+          "EMPTY_OR_TIMEOUT": 1,
+          "SCHEMA_HALLUCINATION": 2
+        },
+        "L4_metric_trap": {
+          "EMPTY_OR_TIMEOUT": 1,
+          "RETRIEVAL_MISS": 3,
+          "METRIC_CAVEAT_MISS": 5
+        }
+      },
+      "items": [
+        {
+          "question_id": "GDW-003",
+          "difficulty": "L1_single_table",
+          "category": "EMPTY_OR_TIMEOUT",
+          "question": "各充值面额的支付失败订单各有多少笔？",
+          "missing_tables": [],
+          "final_sql": "SELECT amount, COUNT(*) AS failed_order_count FROM ods_payment_order_log WHERE pay_status = 'failed' GROUP BY amount ORDER BY amount",
+          "detail": "查询返回 0 行（真值应为 7 行）"
+        },
+        {
+          "question_id": "GDW-012",
+          "difficulty": "L1_single_table",
+          "category": "LOGIC_MISMATCH",
+          "question": "胜局和败局的平均竞技积分分别是多少？",
+          "missing_tables": [],
+          "final_sql": "SELECT CASE WHEN won = 1 THEN 'win' ELSE 'loss' END AS result, AVG(score) AS avg_score FROM dwd_pvp_match_detail GROUP BY CASE WHEN won = 1 THEN 'win' ELSE 'loss' END",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-016",
+          "difficulty": "L1_single_table",
+          "category": "LOGIC_MISMATCH",
+          "question": "青龙服的单日峰值在线最高达到多少人？",
+          "missing_tables": [],
+          "final_sql": "SELECT MAX(peak) AS max_peak FROM dws_server_daily_health WHERE server_id = '青龙服'",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-019",
+          "difficulty": "L1_single_table",
+          "category": "LOGIC_MISMATCH",
+          "question": "逐项列出观察期内每个活动单日最多的报名人数。",
+          "missing_tables": [],
+          "final_sql": "SELECT day, activity, MAX(participants) AS max_participants FROM dws_activity_funnel_daily GROUP BY day, activity ORDER BY day, activity",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=3, pred=210"
+        },
+        {
+          "question_id": "GDW-022",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按玩家所在服务器统计各道具的总消耗量。",
+          "missing_tables": [
+            "dwd_user_profile"
+          ],
+          "final_sql": "SELECT s.server_id, c.item, SUM(c.consumed) AS total_consumed FROM dwd_item_consume_detail AS c JOIN dws_server_daily_health AS s ON c.day = s.day GROUP BY s.server_id, c.item ORDER BY s.server_id, total_consumed DESC",
+          "detail": "未召回目标表: dwd_user_profile"
+        },
+        {
+          "question_id": "GDW-024",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "各末次归因渠道带来的玩家，一共成功支付过多少笔订单？",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "SELECT\n  u.last_channel,\n  COUNT(DISTINCT p.order_id) AS successful_order_cnt\nFROM (\n  SELECT\n    user_id,\n    last_channel\n  FROM (\n    SELECT\n      user_id,\n      last_channel,\n      ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day DESC) AS rn\n    FROM ods_user_attribution\n  )\n  WHERE rn = 1\n) u\nJOIN dwd_payment_detail p\n  ON p.user_id = u.user_id\nWHERE p.status = 'success'\nGROUP BY u.last_channel\nORDER BY successful_order_cnt DESC",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-025",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按注册服务器和末次归因渠道，统计发起过支付类工单的去重人数。",
+          "missing_tables": [
+            "dwd_channel_attribution",
+            "dwd_user_profile"
+          ],
+          "final_sql": "SELECT\n  t.server_id,\n  t.channel,\n  COUNT(DISTINCT t.user_id) AS pay_ticket_users\nFROM (\n  SELECT\n    d.user_id,\n    d.server_id,\n    d.channel\n  FROM dwd_cs_ticket_detail d\n  WHERE d.category = '支付'\n) t\nGROUP BY\n  t.server_id,\n  t.channel",
+          "detail": "未召回目标表: dwd_channel_attribution, dwd_user_profile"
+        },
+        {
+          "question_id": "GDW-026",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "获得活动曝光当天，报名者与未报名者各自平均在线多少分钟？每次曝光权重相同。",
+          "missing_tables": [
+            "dwd_user_daily_login"
+          ],
+          "final_sql": "SELECT\n  CASE WHEN joined = 1 THEN 'joined' ELSE 'not_joined' END AS join_status,\n  AVG(online_minutes) AS avg_online_minutes\nFROM dwd_activity_participate\nGROUP BY CASE WHEN joined = 1 THEN 'joined' ELSE 'not_joined' END",
+          "detail": "未召回目标表: dwd_user_daily_login"
+        },
+        {
+          "question_id": "GDW-027",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按末次归因渠道统计高付费流失预警玩家的累计净收入总和。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "SELECT\n  c.channel,\n  SUM(w.net) AS total_net\nFROM ads_whale_churn_alert w\nJOIN (\n  SELECT user_id, channel\n  FROM (\n    SELECT\n      user_id,\n      channel,\n      ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day DESC) AS rn\n    FROM dws_channel_daily_roi\n  )\n  WHERE rn = 1\n) c ON c.user_id = w.user_id\nGROUP BY c.channel\nORDER BY total_net DESC",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-028",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "不同实验桶的排位胜率分别是多少？以玩家对局为单位。",
+          "missing_tables": [],
+          "final_sql": "SELECT p.ab_group, COUNT(*) AS matches, SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) AS wins, 1.0 * SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS win_rate FROM dwd_pvp_match_detail AS m JOIN dwd_user_profile AS p ON p.user_id = m.user_id GROUP BY p.ab_group ORDER BY p.ab_group",
+          "detail": "SQL 可执行但结果集不一致: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-029",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "在注册当天完成的任务，按任务类型计算奖励总数。",
+          "missing_tables": [
+            "dwd_user_profile"
+          ],
+          "final_sql": "SELECT q.quest AS quest_type, SUM(q.reward) AS total_reward FROM dwd_quest_complete_detail AS q JOIN dwd_guild_member_snapshot AS m ON q.user_id = m.user_id AND q.day = m.day GROUP BY q.quest",
+          "detail": "未召回目标表: dwd_user_profile"
+        },
+        {
+          "question_id": "GDW-030",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "每个渠道最终归因的触点，平均比玩家注册早几天？只算有归因点击的玩家。",
+          "missing_tables": [
+            "dwd_user_profile"
+          ],
+          "final_sql": "SELECT\n  a.channel,\n  AVG(1.0 * (julianday(a.reg_day) - julianday(c.day))) AS avg_days_before_registration\nFROM (\n  SELECT\n    user_id,\n    channel,\n    click_id,\n    MIN(day) AS reg_day\n  FROM dwd_channel_attribution\n  WHERE click_id IS NOT NULL\n  GROUP BY user_id, channel, click_id\n) a\nJOIN ods_ad_click_log c\n  ON c.click_id = a.click_id\n AND c.user_id = a.user_id\nGROUP BY a.channel",
+          "detail": "未召回目标表: dwd_user_profile"
+        },
+        {
+          "question_id": "GDW-031",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按活动和渠道统计完成活动的去重玩家数。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "SELECT activity, COUNT(DISTINCT user_id) AS finisher_users FROM dwd_activity_participate WHERE completed = 1 GROUP BY activity ORDER BY finisher_users DESC",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-032",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "发生退款的玩家中，各归因渠道各退回了多少元？按退款流水计算。",
+          "missing_tables": [
+            "dwd_channel_attribution",
+            "ods_payment_order_log"
+          ],
+          "final_sql": "SELECT\n  p.channel,\n  SUM(r.refund) AS total_refund\nFROM ods_refund_log r\nJOIN dwd_payment_detail p\n  ON r.order_id = p.order_id\nGROUP BY p.channel\nORDER BY total_refund DESC",
+          "detail": "未召回目标表: dwd_channel_attribution, ods_payment_order_log"
+        },
+        {
+          "question_id": "GDW-033",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按渠道和操作系统统计退款流水笔数。",
+          "missing_tables": [
+            "dwd_channel_attribution",
+            "ods_payment_order_log",
+            "ods_refund_log"
+          ],
+          "final_sql": "SELECT\n  channel,\n  os,\n  COUNT(*) AS refund_txn_count\nFROM ads_channel_ltv_report\nGROUP BY channel, os\nORDER BY channel, os",
+          "detail": "未召回目标表: dwd_channel_attribution, ods_payment_order_log, ods_refund_log"
+        },
+        {
+          "question_id": "GDW-034",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "分别统计各公会玩家入会当天赢得的排位对局数，保留零胜公会。",
+          "missing_tables": [
+            "dwd_pvp_match_detail"
+          ],
+          "final_sql": "SELECT e.guild_id, COUNT(DISTINCT e.user_id) AS players, COALESCE(SUM(w.wins), 0) AS total_wins FROM ods_guild_event_log AS e LEFT JOIN (SELECT user_id, day, COUNT(*) AS wins FROM ods_guild_event_log WHERE 1 = 0 GROUP BY user_id, day) AS w ON w.user_id = e.user_id AND w.day = e.day GROUP BY e.guild_id",
+          "detail": "未召回目标表: dwd_pvp_match_detail"
+        },
+        {
+          "question_id": "GDW-036",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "每个公会的玩家在入会后（含当天）累计贡献了多少净收入？",
+          "missing_tables": [
+            "dws_user_daily_metrics",
+            "ods_guild_event_log"
+          ],
+          "final_sql": "WITH member_join AS (SELECT guild_id, user_id, MIN(day) AS join_day FROM dwd_guild_member_snapshot GROUP BY guild_id, user_id) SELECT mj.guild_id, SUM(w.net) AS total_net_income FROM member_join AS mj JOIN ads_whale_churn_alert AS w ON w.user_id = mj.user_id AND w.last_day >= mj.join_day GROUP BY mj.guild_id ORDER BY mj.guild_id",
+          "detail": "未召回目标表: dws_user_daily_metrics, ods_guild_event_log"
+        },
+        {
+          "question_id": "GDW-037",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按渠道统计在同一天出现过排位胜局和客服工单的去重玩家人数。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "WITH ranked_winners AS (SELECT DISTINCT user_id, day FROM dwd_pvp_match_detail WHERE mode = '排位' AND won = 1), ticket_users AS (SELECT DISTINCT user_id, day FROM dwd_cs_ticket_detail), both_days AS (SELECT r.user_id, r.day FROM ranked_winners AS r JOIN ticket_users AS t ON r.user_id = t.user_id AND r.day = t.day) SELECT COUNT(DISTINCT user_id) AS player_count FROM both_days",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-039",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "源自抖音归因玩家的退款按退款发生月、注册服务器拆分，各是多少元？",
+          "missing_tables": [
+            "dwd_channel_attribution",
+            "dwd_user_profile",
+            "ods_payment_order_log"
+          ],
+          "final_sql": "SELECT\n  substr(r.day, 1, 7) AS refund_month,\n  u.server_id,\n  SUM(r.refund) AS refund_amount\nFROM ods_refund_log r\nJOIN ods_user_register_log u\n  ON u.user_id = r.user_id\nWHERE u.ab_group = '抖音'\nGROUP BY substr(r.day, 1, 7), u.server_id\nORDER BY refund_month, u.server_id",
+          "detail": "未召回目标表: dwd_channel_attribution, dwd_user_profile, ods_payment_order_log"
+        },
+        {
+          "question_id": "GDW-040",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "同一日出现过道具消耗的任务完成人次有多少？按任务类型汇总，一次任务只计一次。",
+          "missing_tables": [],
+          "final_sql": "SELECT q.quest, COUNT(DISTINCT q.quest_id) AS complete_person_times FROM dwd_quest_complete_detail AS q WHERE EXISTS(SELECT 1 FROM dwd_item_consume_detail AS c WHERE c.day = q.day) GROUP BY q.quest",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-042",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "各服峰值在线排名前两档的日期有哪些？保留并列，给出服务器、日期、峰值及名次。",
+          "missing_tables": [],
+          "final_sql": "WITH ranked AS (SELECT server_id, day, peak, DENSE_RANK() OVER (ORDER BY peak DESC) AS rnk FROM dws_server_daily_health) SELECT server_id, day, peak, rnk FROM ranked WHERE rnk <= 2 ORDER BY rnk, peak DESC, server_id, day",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=8, pred=3"
+        },
+        {
+          "question_id": "GDW-047",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "有多笔成功支付的玩家，其首次和第二次成功支付间隔的平均自然日数是多少？同日按订单号排序。",
+          "missing_tables": [],
+          "final_sql": "WITH successful_orders AS (SELECT user_id, order_id, day FROM dwd_payment_detail WHERE status = 'success'), ranked AS (SELECT user_id, day, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day, order_id) AS rn FROM successful_orders), gaps AS (SELECT r1.user_id, CAST(JULIANDAY(r2.day) - JULIANDAY(r1.day) AS INTEGER) AS gap_days FROM ranked AS r1 JOIN ranked AS r2 ON r1.user_id = r2.user_id AND r1.rn = 1 AND r2.rn = 2) SELECT 1.0 * AVG(gap_days) AS avg_days_between_first_and_second_payment FROM gaps",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-049",
+          "difficulty": "L3_window_cte",
+          "category": "RETRIEVAL_MISS",
+          "question": "在相邻两次活跃日期相隔至少七天的人中，每人最长间隔是多少天？",
+          "missing_tables": [
+            "dwd_user_daily_login"
+          ],
+          "final_sql": "WITH activity AS (SELECT DISTINCT user_id, last_day AS active_day FROM ads_whale_churn_alert WHERE NOT last_day IS NULL), gaps AS (SELECT user_id, CAST(JULIANDAY(active_day) - JULIANDAY(LAG(active_day) OVER (PARTITION BY user_id ORDER BY active_day)) AS INTEGER) AS gap_days FROM activity), max_gaps AS (SELECT user_id, MAX(gap_days) AS max_gap FROM gaps WHERE gap_days >= 7 GROUP BY user_id) SELECT user_id, max_gap FROM max_gaps ORDER BY user_id",
+          "detail": "未召回目标表: dwd_user_daily_login"
+        },
+        {
+          "question_id": "GDW-051",
+          "difficulty": "L3_window_cte",
+          "category": "EMPTY_OR_TIMEOUT",
+          "question": "按月找出支付失败笔数最多的日期，给出月份、日期、笔数；并列时取最早日期。",
+          "missing_tables": [],
+          "final_sql": "WITH failed_daily AS (SELECT SUBSTRING(day, 1, 7) AS month, day, COUNT(*) AS failed_cnt FROM ods_payment_order_log WHERE pay_status = 'failed' GROUP BY SUBSTRING(day, 1, 7), day), ranked AS (SELECT month, day, failed_cnt, ROW_NUMBER() OVER (PARTITION BY month ORDER BY failed_cnt DESC, day ASC) AS rn FROM failed_daily) SELECT month, day, failed_cnt FROM ranked WHERE rn = 1 ORDER BY month",
+          "detail": "查询返回 0 行（真值应为 3 行）"
+        },
+        {
+          "question_id": "GDW-052",
+          "difficulty": "L3_window_cte",
+          "category": "SCHEMA_HALLUCINATION",
+          "question": "每类活动全期曝光、报名、完成人日以及报名到完成转化率各是多少？先按活动日去重再跨日汇总。",
+          "missing_tables": [],
+          "final_sql": "WITH daily AS (\n    SELECT\n        activity,\n        day,\n        COUNT(DISTINCT CASE WHEN exposed = 1 THEN user_id END) AS exposed_users,\n        COUNT(DISTINCT CASE WHEN joined = 1 THEN user_id END) AS joined_users,\n        COUNT(DISTINCT CASE WHEN completed = 1 THEN user_id END) AS completed_users\n    FROM dwd_activity_participate\n    GROUP BY activity, day\n)\nSELECT\n    activity,\n    SUM(exposed_users) AS total_exposed_person_days,\n    SUM(joined_users) AS total_joined_person_days,\n    SUM(completed_users) AS total_completed_person_days,\n    1.0 * SUM(completed_users) / NULLIF(SUM(joined_users), 0) AS join_to_complete_rate\nFROM daily\nGROUP BY activity\nORDER BY activity",
+          "detail": "EXPLAIN_ERROR: no such column: exposed"
+        },
+        {
+          "question_id": "GDW-057",
+          "difficulty": "L3_window_cte",
+          "category": "RETRIEVAL_MISS",
+          "question": "按归因渠道找出净贡献最高的玩家，给出渠道、编号、净收入，保留并列冠军。",
+          "missing_tables": [
+            "dws_user_daily_metrics"
+          ],
+          "final_sql": "WITH player_net AS (SELECT a.channel, a.user_id, SUM(r.net) AS net_revenue FROM dwd_channel_attribution AS a JOIN dws_channel_daily_roi AS r ON r.channel = a.channel GROUP BY a.channel, a.user_id), ranked AS (SELECT channel, user_id, net_revenue, RANK() OVER (PARTITION BY channel ORDER BY net_revenue DESC) AS rnk FROM player_net) SELECT channel, user_id, net_revenue FROM ranked WHERE rnk = 1 ORDER BY channel, user_id",
+          "detail": "未召回目标表: dws_user_daily_metrics"
+        },
+        {
+          "question_id": "GDW-058",
+          "difficulty": "L3_window_cte",
+          "category": "SCHEMA_HALLUCINATION",
+          "question": "每个活动日的完成人数高出该活动全期有曝光日均值的记录有哪些？列活动、日期、人数。",
+          "missing_tables": [],
+          "final_sql": "WITH daily AS (\n  SELECT\n    activity,\n    day,\n    SUM(finishers) AS finishers\n  FROM dws_activity_funnel_daily\n  GROUP BY activity, day\n),\nactivity_avg AS (\n  SELECT\n    activity,\n    AVG(finishers) AS avg_finishers\n  FROM daily\n  WHERE exposed > 0\n  GROUP BY activity\n)\nSELECT\n  d.activity,\n  d.day,\n  d.finishers\nFROM daily d\nJOIN activity_avg a\n  ON d.activity = a.activity\nWHERE d.finishers > a.avg_finishers\nORDER BY d.activity, d.day",
+          "detail": "EXPLAIN_ERROR: no such column: exposed"
+        },
+        {
+          "question_id": "GDW-059",
+          "difficulty": "L3_window_cte",
+          "category": "RETRIEVAL_MISS",
+          "question": "有过支付类客服工单的玩家中，多少人在首张支付工单的次日仍登录？",
+          "missing_tables": [
+            "dwd_user_daily_login"
+          ],
+          "final_sql": "WITH payment_tickets AS (SELECT user_id, MIN(day) AS first_payment_ticket_day FROM dwd_cs_ticket_detail WHERE category = '支付' GROUP BY user_id), next_day_login AS (SELECT DISTINCT pt.user_id FROM payment_tickets AS pt JOIN dwd_guild_member_snapshot AS s ON s.user_id = pt.user_id AND s.day = DATE(pt.first_payment_ticket_day, '+1 day')) SELECT COUNT(DISTINCT user_id) AS player_count FROM next_day_login",
+          "detail": "未召回目标表: dwd_user_daily_login"
+        },
+        {
+          "question_id": "GDW-061",
+          "difficulty": "L4_metric_trap",
+          "category": "EMPTY_OR_TIMEOUT",
+          "question": "按下单月份统计净付费收入，成功订单扣实际退款，部分退款也要计入。",
+          "missing_tables": [],
+          "final_sql": "SELECT SUBSTRING(day, 1, 7) AS order_month, SUM(net) AS net_revenue FROM dwd_payment_detail WHERE status = 'success' GROUP BY SUBSTRING(day, 1, 7) ORDER BY order_month",
+          "detail": "查询返回 0 行（真值应为 3 行）"
+        },
+        {
+          "question_id": "GDW-062",
+          "difficulty": "L4_metric_trap",
+          "category": "RETRIEVAL_MISS",
+          "question": "按现金发生日计算每天实际收进的充值减当天退回的现金，列所有有收付的日期和金额。",
+          "missing_tables": [
+            "ods_payment_order_log",
+            "ods_refund_log"
+          ],
+          "final_sql": "SELECT day, SUM(amount - refund) AS net_cash FROM dwd_payment_detail GROUP BY day HAVING SUM(amount) <> 0 OR SUM(refund) <> 0 ORDER BY day",
+          "detail": "未召回目标表: ods_payment_order_log, ods_refund_log"
+        },
+        {
+          "question_id": "GDW-064",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "全期按付费玩家去重计算净 ARPPU，包含成功支付后全额退款的玩家。",
+          "missing_tables": [],
+          "final_sql": "WITH payer_net AS (SELECT user_id, SUM(net) AS total_net FROM dwd_payment_detail WHERE status IN ('paid', 'refunded') GROUP BY user_id) SELECT 1.0 * SUM(total_net) / NULLIF(COUNT(DISTINCT user_id), 0) AS net_arppu FROM payer_net",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-070",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "有实际投放成本的渠道，全期以净利润除以点击成本计算的 ROI 各是多少？这里只扣投放成本。",
+          "missing_tables": [],
+          "final_sql": "SELECT channel, 1.0 * SUM(net) / NULLIF(SUM(cost), 0) AS roi FROM dws_channel_daily_roi GROUP BY channel HAVING SUM(cost) > 0 ORDER BY roi DESC",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-071",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "全期按金额计的退款率是多少？分母是支付成功的原始面额。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * SUM(r.refund) / NULLIF(SUM(p.amount), 0) AS refund_rate_by_amount FROM ods_payment_order_log AS p LEFT JOIN ods_refund_log AS r ON r.order_id = p.order_id WHERE p.pay_status = 'success'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-072",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "成功支付的订单中，有退款的订单占比是多少？全退和部分退款都算。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * COUNT(DISTINCT CASE WHEN NOT r.order_id IS NULL THEN p.order_id END) / NULLIF(COUNT(DISTINCT p.order_id), 0) AS refund_order_ratio FROM dwd_payment_detail AS p LEFT JOIN (SELECT DISTINCT order_id FROM ods_refund_log) AS r ON p.order_id = r.order_id WHERE p.status = 'success'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-074",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "实验 B 相对 A 的注册首日付费率提升是多少？输出相对提升以及百分点差两个数。",
+          "missing_tables": [],
+          "final_sql": "SELECT MAX(CASE WHEN ab_group = 'B' THEN rate END) AS rate_b, MAX(CASE WHEN ab_group = 'A' THEN rate END) AS rate_a, 1.0 * (MAX(CASE WHEN ab_group = 'B' THEN rate END) - MAX(CASE WHEN ab_group = 'A' THEN rate END)) / NULLIF(MAX(CASE WHEN ab_group = 'A' THEN rate END), 0) AS relative_lift, (MAX(CASE WHEN ab_group = 'B' THEN rate END) - MAX(CASE WHEN ab_group = 'A' THEN rate END)) * 100.0 AS pp_diff FROM ads_abtest_lift_summary WHERE ab_group IN ('A', 'B')",
+          "detail": "口径陷阱结果不匹配: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-078",
+          "difficulty": "L4_metric_trap",
+          "category": "RETRIEVAL_MISS",
+          "question": "每种系统的玩家注册首日付费转化率各是多少？仅看成功订单，一个玩家至多计一次。",
+          "missing_tables": [
+            "dwd_user_profile",
+            "dws_user_daily_metrics"
+          ],
+          "final_sql": "SELECT\n  ab_group AS system,\n  1.0 * COUNT(DISTINCT CASE WHEN p.user_id IS NOT NULL THEN e.user_id END) / NULLIF(COUNT(DISTINCT e.user_id), 0) AS first_day_pay_conversion_rate\nFROM dws_abtest_exposure_daily e\nLEFT JOIN (\n  SELECT DISTINCT user_id\n  FROM dwd_payment_detail\n  WHERE status = 'success'\n) p\n  ON p.user_id = e.user_id\nGROUP BY ab_group",
+          "detail": "未召回目标表: dwd_user_profile, dws_user_daily_metrics"
+        },
+        {
+          "question_id": "GDW-079",
+          "difficulty": "L4_metric_trap",
+          "category": "RETRIEVAL_MISS",
+          "question": "按全期玩家去重统计各渠道成功付费渗透率，分母为该渠道全部注册玩家。",
+          "missing_tables": [
+            "dwd_payment_detail"
+          ],
+          "final_sql": "WITH channel_users AS (SELECT DISTINCT user_id, channel FROM dwd_channel_attribution), payer_users AS (SELECT DISTINCT user_id FROM dws_user_daily_metrics WHERE paid = 1) SELECT cu.channel, COUNT(DISTINCT cu.user_id) AS total_users, COUNT(DISTINCT pu.user_id) AS paying_users, 1.0 * COUNT(DISTINCT pu.user_id) / NULLIF(COUNT(DISTINCT cu.user_id), 0) AS paid_penetration_rate FROM channel_users AS cu LEFT JOIN payer_users AS pu ON cu.user_id = pu.user_id GROUP BY cu.channel ORDER BY paid_penetration_rate DESC",
+          "detail": "未召回目标表: dwd_payment_detail"
+        }
+      ]
+    },
+    "BM25_OneShot": {
+      "strategy_name": "BM25_OneShot",
+      "total_questions": 80,
+      "passed_strict": 53,
+      "failed_count": 27,
+      "category_counts": {
+        "RETRIEVAL_MISS": 13,
+        "SCHEMA_HALLUCINATION": 0,
+        "SYNTAX_OR_DIALECT_ERROR": 0,
+        "METRIC_CAVEAT_MISS": 7,
+        "EMPTY_OR_TIMEOUT": 0,
+        "LOGIC_MISMATCH": 7
+      },
+      "category_ratios": {
+        "RETRIEVAL_MISS": 0.4815,
+        "SCHEMA_HALLUCINATION": 0.0,
+        "SYNTAX_OR_DIALECT_ERROR": 0.0,
+        "METRIC_CAVEAT_MISS": 0.2593,
+        "EMPTY_OR_TIMEOUT": 0.0,
+        "LOGIC_MISMATCH": 0.2593
+      },
+      "by_difficulty": {
+        "L1_single_table": {
+          "LOGIC_MISMATCH": 2
+        },
+        "L2_multi_join": {
+          "RETRIEVAL_MISS": 9,
+          "LOGIC_MISMATCH": 1
+        },
+        "L3_window_cte": {
+          "LOGIC_MISMATCH": 4,
+          "RETRIEVAL_MISS": 1
+        },
+        "L4_metric_trap": {
+          "METRIC_CAVEAT_MISS": 7,
+          "RETRIEVAL_MISS": 3
+        }
+      },
+      "items": [
+        {
+          "question_id": "GDW-012",
+          "difficulty": "L1_single_table",
+          "category": "LOGIC_MISMATCH",
+          "question": "胜局和败局的平均竞技积分分别是多少？",
+          "missing_tables": [],
+          "final_sql": "SELECT CASE WHEN won = 1 THEN '胜局' ELSE '败局' END AS result, AVG(score) AS avg_score FROM dwd_pvp_match_detail GROUP BY won ORDER BY won DESC",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-019",
+          "difficulty": "L1_single_table",
+          "category": "LOGIC_MISMATCH",
+          "question": "逐项列出观察期内每个活动单日最多的报名人数。",
+          "missing_tables": [],
+          "final_sql": "SELECT day, activity, MAX(participants) AS max_participants FROM dws_activity_funnel_daily GROUP BY day, activity ORDER BY day, activity",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=3, pred=210"
+        },
+        {
+          "question_id": "GDW-025",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按注册服务器和末次归因渠道，统计发起过支付类工单的去重人数。",
+          "missing_tables": [
+            "dwd_channel_attribution",
+            "dwd_user_profile"
+          ],
+          "final_sql": "SELECT\n  p.reg_server,\n  p.last_channel,\n  COUNT(DISTINCT t.user_id) AS pay_ticket_users\nFROM (\n  SELECT user_id, reg_server, last_channel\n  FROM dwd_user_profile\n) p\nJOIN dwd_cs_ticket_detail t\n  ON t.user_id = p.user_id\nWHERE t.category = '支付'\nGROUP BY p.reg_server, p.last_channel",
+          "detail": "未召回目标表: dwd_channel_attribution, dwd_user_profile"
+        },
+        {
+          "question_id": "GDW-026",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "获得活动曝光当天，报名者与未报名者各自平均在线多少分钟？每次曝光权重相同。",
+          "missing_tables": [
+            "dwd_user_daily_login"
+          ],
+          "final_sql": "SELECT\n  CASE WHEN joined = 1 THEN 'joined' ELSE 'not_joined' END AS join_status,\n  AVG(online_minutes) AS avg_online_minutes\nFROM dwd_activity_participate\nGROUP BY CASE WHEN joined = 1 THEN 'joined' ELSE 'not_joined' END",
+          "detail": "未召回目标表: dwd_user_daily_login"
+        },
+        {
+          "question_id": "GDW-027",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按末次归因渠道统计高付费流失预警玩家的累计净收入总和。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "SELECT\n  p.channel,\n  SUM(a.net) AS total_net\nFROM ads_whale_churn_alert a\nJOIN dwd_user_profile p\n  ON p.user_id = a.user_id\nGROUP BY p.channel\nORDER BY total_net DESC",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-028",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "不同实验桶的排位胜率分别是多少？以玩家对局为单位。",
+          "missing_tables": [],
+          "final_sql": "SELECT p.ab_group, COUNT(*) AS matches, SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) AS wins, 1.0 * SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS win_rate FROM dwd_pvp_match_detail AS m JOIN dwd_user_profile AS p ON p.user_id = m.user_id WHERE m.mode = '排位' GROUP BY p.ab_group ORDER BY p.ab_group",
+          "detail": "SQL 可执行但结果集不一致: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-030",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "每个渠道最终归因的触点，平均比玩家注册早几天？只算有归因点击的玩家。",
+          "missing_tables": [
+            "dwd_user_profile"
+          ],
+          "final_sql": "WITH first_click AS (\n  SELECT\n    ca.user_id,\n    ca.channel,\n    MIN(cl.day) AS first_click_day\n  FROM dwd_channel_attribution ca\n  JOIN ods_ad_click_log cl\n    ON ca.click_id = cl.click_id\n  GROUP BY ca.user_id, ca.channel\n),\nreg AS (\n  SELECT\n    user_id,\n    MIN(day) AS reg_day\n  FROM ods_user_register_log\n  GROUP BY user_id\n)\nSELECT\n  fc.channel,\n  AVG(julianday(r.reg_day) - julianday(fc.first_click_day)) AS avg_days_before_reg\nFROM first_click fc\nJOIN reg r\n  ON fc.user_id = r.user_id\nWHERE r.reg_day IS NOT NULL\n  AND fc.first_click_day IS NOT NULL\nGROUP BY fc.channel",
+          "detail": "未召回目标表: dwd_user_profile"
+        },
+        {
+          "question_id": "GDW-031",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按活动和渠道统计完成活动的去重玩家数。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "SELECT\n  p.activity,\n  u.channel,\n  COUNT(DISTINCT p.user_id) AS finisher_users\nFROM dwd_activity_participate p\nJOIN dwd_user_profile u\n  ON u.user_id = p.user_id\nWHERE p.completed = 1\nGROUP BY\n  p.activity,\n  u.channel\nORDER BY\n  p.activity,\n  u.channel",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-032",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "发生退款的玩家中，各归因渠道各退回了多少元？按退款流水计算。",
+          "missing_tables": [
+            "dwd_channel_attribution",
+            "ods_payment_order_log"
+          ],
+          "final_sql": "SELECT\n  up.channel,\n  SUM(r.refund) AS refund_amount\nFROM ods_refund_log r\nJOIN dwd_payment_detail p\n  ON r.order_id = p.order_id\nJOIN dwd_user_profile up\n  ON p.user_id = up.user_id\nGROUP BY up.channel\nORDER BY refund_amount DESC",
+          "detail": "未召回目标表: dwd_channel_attribution, ods_payment_order_log"
+        },
+        {
+          "question_id": "GDW-033",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按渠道和操作系统统计退款流水笔数。",
+          "missing_tables": [
+            "dwd_channel_attribution",
+            "ods_payment_order_log"
+          ],
+          "final_sql": "SELECT p.channel, u.os, COUNT(DISTINCT r.refund_id) AS refund_count FROM ods_refund_log AS r JOIN dwd_payment_detail AS d ON r.order_id = d.order_id JOIN dwd_user_profile AS u ON d.user_id = u.user_id JOIN ads_channel_ltv_report AS p ON u.reg_day = p.reg_day GROUP BY p.channel, u.os ORDER BY p.channel, u.os",
+          "detail": "未召回目标表: dwd_channel_attribution, ods_payment_order_log"
+        },
+        {
+          "question_id": "GDW-037",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按渠道统计在同一天出现过排位胜局和客服工单的去重玩家人数。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "WITH pvp_wins AS (SELECT DISTINCT user_id, day FROM dwd_pvp_match_detail WHERE mode = '排位' AND won = 1), tickets AS (SELECT DISTINCT user_id, day FROM dwd_cs_ticket_detail), same_day_users AS (SELECT p.user_id, p.day FROM pvp_wins AS p JOIN tickets AS t ON p.user_id = t.user_id AND p.day = t.day), user_channel AS (SELECT user_id, channel FROM ods_ad_click_log GROUP BY user_id, channel) SELECT uc.channel, COUNT(DISTINCT s.user_id) AS user_cnt FROM same_day_users AS s JOIN user_channel AS uc ON s.user_id = uc.user_id GROUP BY uc.channel ORDER BY user_cnt DESC",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-039",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "源自抖音归因玩家的退款按退款发生月、注册服务器拆分，各是多少元？",
+          "missing_tables": [
+            "dwd_channel_attribution",
+            "ods_payment_order_log"
+          ],
+          "final_sql": "WITH douyin_users AS (\n  SELECT DISTINCT user_id\n  FROM dwd_user_profile\n  WHERE channel = '抖音'\n)\nSELECT\n  substr(r.day, 1, 7) AS refund_month,\n  p.server_id,\n  SUM(r.refund) AS refund_amount\nFROM ods_refund_log r\nJOIN dwd_payment_detail p\n  ON r.order_id = p.order_id\nJOIN douyin_users d\n  ON p.user_id = d.user_id\nGROUP BY\n  substr(r.day, 1, 7),\n  p.server_id\nORDER BY\n  refund_month,\n  p.server_id",
+          "detail": "未召回目标表: dwd_channel_attribution, ods_payment_order_log"
+        },
+        {
+          "question_id": "GDW-042",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "各服峰值在线排名前两档的日期有哪些？保留并列，给出服务器、日期、峰值及名次。",
+          "missing_tables": [],
+          "final_sql": "WITH ranked AS (SELECT day, server_id, peak, DENSE_RANK() OVER (ORDER BY peak DESC) AS rnk FROM dws_server_daily_health) SELECT server_id, day, peak, rnk FROM ranked WHERE rnk <= 2 ORDER BY rnk, peak DESC, server_id, day",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=8, pred=3"
+        },
+        {
+          "question_id": "GDW-046",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "各渠道按全期净收入从高到低排序，列渠道、净收入和累计占总净收入的比例。并列按渠道名。",
+          "missing_tables": [],
+          "final_sql": "SELECT channel, SUM(net) AS net, 1.0 * SUM(net) / NULLIF((SELECT SUM(net) FROM dws_channel_daily_roi), 0) AS share_of_total_net FROM dws_channel_daily_roi GROUP BY channel ORDER BY net DESC, channel ASC",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-047",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "有多笔成功支付的玩家，其首次和第二次成功支付间隔的平均自然日数是多少？同日按订单号排序。",
+          "missing_tables": [],
+          "final_sql": "WITH paid_orders AS (SELECT user_id, order_id, day, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day, order_id) AS rn FROM dwd_payment_detail WHERE status = 'PAID'), intervals AS (SELECT p1.user_id, CAST(JULIANDAY(p2.day) - JULIANDAY(p1.day) AS INTEGER) AS gap_days FROM paid_orders AS p1 JOIN paid_orders AS p2 ON p1.user_id = p2.user_id AND p1.rn = 1 AND p2.rn = 2) SELECT AVG(1.0 * gap_days) AS avg_days_between_first_and_second_payment FROM intervals",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-049",
+          "difficulty": "L3_window_cte",
+          "category": "RETRIEVAL_MISS",
+          "question": "在相邻两次活跃日期相隔至少七天的人中，每人最长间隔是多少天？",
+          "missing_tables": [
+            "dwd_user_daily_login"
+          ],
+          "final_sql": "WITH activity AS (\n  SELECT user_id, day AS active_day\n  FROM ads_kpi_daily_overview\n  WHERE dau > 0\n),\nuser_days AS (\n  SELECT DISTINCT user_id, active_day\n  FROM activity\n),\ngaps AS (\n  SELECT\n    user_id,\n    active_day,\n    LAG(active_day) OVER (PARTITION BY user_id ORDER BY active_day) AS prev_day\n  FROM user_days\n),\ngap_days AS (\n  SELECT\n    user_id,\n    CAST(julianday(active_day) - julianday(prev_day) AS INTEGER) AS gap\n  FROM gaps\n  WHERE prev_day IS NOT NULL\n),\nqualified_users AS (\n  SELECT DISTINCT user_id\n  FROM gap_days\n  WHERE gap >= 7\n)\nSELECT\n  g.user_id,\n  MAX(g.gap) AS max_gap_days\nFROM gap_days g\nJOIN qualified_users q ON q.user_id = g.user_id\nGROUP BY g.user_id\nORDER BY max_gap_days DESC, g.user_id",
+          "detail": "未召回目标表: dwd_user_daily_login"
+        },
+        {
+          "question_id": "GDW-056",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "各服务器在哪一天首次超过容量阈值？同时给出该日超过阈值的人数。",
+          "missing_tables": [],
+          "final_sql": "WITH daily_peak AS (SELECT h.server_id, h.day, h.peak, c.capacity, h.peak - c.capacity AS over_by FROM dws_server_daily_health AS h JOIN ads_server_capacity_report AS c ON h.server_id = c.server_id WHERE h.peak > c.capacity), first_over AS (SELECT server_id, MIN(day) AS first_day FROM daily_peak GROUP BY server_id) SELECT f.server_id, f.first_day, d.peak, d.capacity, d.over_by AS over_threshold_count FROM first_over AS f JOIN daily_peak AS d ON d.server_id = f.server_id AND d.day = f.first_day ORDER BY f.server_id",
+          "detail": "SQL 可执行但结果集不一致: relaxed_extra_columns: gold=3, pred=5"
+        },
+        {
+          "question_id": "GDW-061",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "按下单月份统计净付费收入，成功订单扣实际退款，部分退款也要计入。",
+          "missing_tables": [],
+          "final_sql": "SELECT SUBSTRING(day, 1, 7) AS month, SUM(net) AS net_revenue FROM dwd_payment_detail WHERE status = 'PAID' GROUP BY SUBSTRING(day, 1, 7) ORDER BY month",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-062",
+          "difficulty": "L4_metric_trap",
+          "category": "RETRIEVAL_MISS",
+          "question": "按现金发生日计算每天实际收进的充值减当天退回的现金，列所有有收付的日期和金额。",
+          "missing_tables": [
+            "ods_payment_order_log"
+          ],
+          "final_sql": "WITH cash_in AS (SELECT day, SUM(amount) AS inflow FROM dwd_payment_detail WHERE status = 'PAID' GROUP BY day), cash_out AS (SELECT day, SUM(refund) AS outflow FROM ods_refund_log GROUP BY day), all_days AS (SELECT day FROM cash_in UNION SELECT day FROM cash_out) SELECT d.day, COALESCE(ci.inflow, 0) - COALESCE(co.outflow, 0) AS net_cash FROM all_days AS d LEFT JOIN cash_in AS ci ON ci.day = d.day LEFT JOIN cash_out AS co ON co.day = d.day WHERE COALESCE(ci.inflow, 0) <> 0 OR COALESCE(co.outflow, 0) <> 0 ORDER BY d.day",
+          "detail": "未召回目标表: ods_payment_order_log"
+        },
+        {
+          "question_id": "GDW-064",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "全期按付费玩家去重计算净 ARPPU，包含成功支付后全额退款的玩家。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * SUM(net) / NULLIF(COUNT(DISTINCT user_id), 0) AS net_arppu FROM dwd_payment_detail WHERE status = 'PAID'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-067",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "注册后恰好第七天回访的留存率，按注册月份拆分，剔除观察不足的用户。",
+          "missing_tables": [],
+          "final_sql": "SELECT SUBSTRING(reg_day, 1, 7) AS reg_month, SUM(d7) AS d7_users, SUM(installs) AS installs, 1.0 * SUM(d7) / NULLIF(SUM(installs), 0) AS d7_retention_rate FROM dws_retention_cohort_base WHERE NOT d7 IS NULL GROUP BY SUBSTRING(reg_day, 1, 7) ORDER BY reg_month",
+          "detail": "口径陷阱结果不匹配: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-070",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "有实际投放成本的渠道，全期以净利润除以点击成本计算的 ROI 各是多少？这里只扣投放成本。",
+          "missing_tables": [],
+          "final_sql": "WITH channel_roi AS (SELECT channel, SUM(net) AS total_net, SUM(cost) AS total_cost FROM dws_channel_daily_roi GROUP BY channel) SELECT channel, 1.0 * total_net / NULLIF(total_cost, 0) AS roi FROM channel_roi WHERE total_cost > 0 ORDER BY roi DESC",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-071",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "全期按金额计的退款率是多少？分母是支付成功的原始面额。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * SUM(refund) / NULLIF(SUM(amount), 0) AS refund_rate_by_amount FROM dwd_payment_detail WHERE status = 'PAID'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-072",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "成功支付的订单中，有退款的订单占比是多少？全退和部分退款都算。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * COUNT(DISTINCT CASE WHEN refund > 0 THEN order_id END) / NULLIF(COUNT(DISTINCT order_id), 0) AS refund_order_ratio FROM dwd_payment_detail WHERE status = 'PAID'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-074",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "实验 B 相对 A 的注册首日付费率提升是多少？输出相对提升以及百分点差两个数。",
+          "missing_tables": [],
+          "final_sql": "SELECT MAX(CASE WHEN ab_group = 'B' THEN 1.0 * payers / NULLIF(exposed, 0) END) AS rate_b, MAX(CASE WHEN ab_group = 'A' THEN 1.0 * payers / NULLIF(exposed, 0) END) AS rate_a, (MAX(CASE WHEN ab_group = 'B' THEN 1.0 * payers / NULLIF(exposed, 0) END) - MAX(CASE WHEN ab_group = 'A' THEN 1.0 * payers / NULLIF(exposed, 0) END)) AS pp_diff, (1.0 * MAX(CASE WHEN ab_group = 'B' THEN 1.0 * payers / NULLIF(exposed, 0) END) / NULLIF(MAX(CASE WHEN ab_group = 'A' THEN 1.0 * payers / NULLIF(exposed, 0) END), 0) - 1.0) AS relative_lift FROM ads_abtest_lift_summary WHERE ab_group IN ('A', 'B')",
+          "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+        },
+        {
+          "question_id": "GDW-078",
+          "difficulty": "L4_metric_trap",
+          "category": "RETRIEVAL_MISS",
+          "question": "每种系统的玩家注册首日付费转化率各是多少？仅看成功订单，一个玩家至多计一次。",
+          "missing_tables": [
+            "dwd_user_profile",
+            "dws_user_daily_metrics"
+          ],
+          "final_sql": "WITH first_day_payers AS (\n  SELECT\n    u.system,\n    COUNT(DISTINCT p.user_id) AS payers\n  FROM dwd_payment_detail p\n  JOIN dwd_user_profile u\n    ON p.user_id = u.user_id\n  WHERE p.status = 'PAID'\n    AND p.day = u.register_day\n  GROUP BY u.system\n),\nfirst_day_exposed AS (\n  SELECT\n    u.system,\n    COUNT(DISTINCT u.user_id) AS exposed\n  FROM dwd_user_profile u\n  GROUP BY u.system\n)\nSELECT\n  e.system,\n  1.0 * COALESCE(p.payers, 0) / NULLIF(e.exposed, 0) AS first_day_pay_rate\nFROM first_day_exposed e\nLEFT JOIN first_day_payers p\n  ON e.system = p.system\nORDER BY e.system",
+          "detail": "未召回目标表: dwd_user_profile, dws_user_daily_metrics"
+        },
+        {
+          "question_id": "GDW-079",
+          "difficulty": "L4_metric_trap",
+          "category": "RETRIEVAL_MISS",
+          "question": "按全期玩家去重统计各渠道成功付费渗透率，分母为该渠道全部注册玩家。",
+          "missing_tables": [
+            "dwd_payment_detail"
+          ],
+          "final_sql": "WITH user_channel AS (SELECT DISTINCT ca.user_id, ca.channel FROM dwd_channel_attribution AS ca), user_paid AS (SELECT DISTINCT user_id FROM dws_user_daily_metrics WHERE paid = 1) SELECT uc.channel, COUNT(DISTINCT uc.user_id) AS total_users, COUNT(DISTINCT up.user_id) AS paid_users, 1.0 * COUNT(DISTINCT up.user_id) / NULLIF(COUNT(DISTINCT uc.user_id), 0) AS paid_penetration_rate FROM user_channel AS uc LEFT JOIN user_paid AS up ON uc.user_id = up.user_id GROUP BY uc.channel ORDER BY paid_penetration_rate DESC",
+          "detail": "未召回目标表: dwd_payment_detail"
+        }
+      ]
+    },
+    "Hybrid_OneShot": {
+      "strategy_name": "Hybrid_OneShot",
+      "total_questions": 80,
+      "passed_strict": 53,
+      "failed_count": 27,
+      "category_counts": {
+        "RETRIEVAL_MISS": 4,
+        "SCHEMA_HALLUCINATION": 1,
+        "SYNTAX_OR_DIALECT_ERROR": 0,
+        "METRIC_CAVEAT_MISS": 10,
+        "EMPTY_OR_TIMEOUT": 0,
+        "LOGIC_MISMATCH": 12
+      },
+      "category_ratios": {
+        "RETRIEVAL_MISS": 0.1481,
+        "SCHEMA_HALLUCINATION": 0.037,
+        "SYNTAX_OR_DIALECT_ERROR": 0.0,
+        "METRIC_CAVEAT_MISS": 0.3704,
+        "EMPTY_OR_TIMEOUT": 0.0,
+        "LOGIC_MISMATCH": 0.4444
+      },
+      "by_difficulty": {
+        "L1_single_table": {
+          "LOGIC_MISMATCH": 2
+        },
+        "L2_multi_join": {
+          "LOGIC_MISMATCH": 4,
+          "RETRIEVAL_MISS": 3
+        },
+        "L3_window_cte": {
+          "LOGIC_MISMATCH": 6,
+          "SCHEMA_HALLUCINATION": 1
+        },
+        "L4_metric_trap": {
+          "METRIC_CAVEAT_MISS": 10,
+          "RETRIEVAL_MISS": 1
+        }
+      },
+      "items": [
+        {
+          "question_id": "GDW-012",
+          "difficulty": "L1_single_table",
+          "category": "LOGIC_MISMATCH",
+          "question": "胜局和败局的平均竞技积分分别是多少？",
+          "missing_tables": [],
+          "final_sql": "SELECT CASE WHEN won = 1 THEN 'win' ELSE 'loss' END AS result, AVG(score) AS avg_score FROM dwd_pvp_match_detail GROUP BY won",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-019",
+          "difficulty": "L1_single_table",
+          "category": "LOGIC_MISMATCH",
+          "question": "逐项列出观察期内每个活动单日最多的报名人数。",
+          "missing_tables": [],
+          "final_sql": "SELECT day, activity, MAX(participants) AS max_participants FROM dws_activity_funnel_daily GROUP BY day, activity ORDER BY day, activity",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=3, pred=210"
+        },
+        {
+          "question_id": "GDW-024",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "各末次归因渠道带来的玩家，一共成功支付过多少笔订单？",
+          "missing_tables": [],
+          "final_sql": "SELECT COALESCE(ca.channel, 'organic') AS channel, COUNT(DISTINCT pd.order_id) AS paid_order_cnt FROM dwd_payment_detail AS pd JOIN dwd_user_profile AS up ON up.user_id = pd.user_id LEFT JOIN dwd_channel_attribution AS ca ON ca.user_id = up.user_id WHERE pd.status = 'PAID' GROUP BY COALESCE(ca.channel, 'organic') ORDER BY paid_order_cnt DESC",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-026",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "获得活动曝光当天，报名者与未报名者各自平均在线多少分钟？每次曝光权重相同。",
+          "missing_tables": [],
+          "final_sql": "WITH exposure AS (SELECT user_id, day, MAX(joined) AS joined FROM dwd_activity_participate GROUP BY user_id, day) SELECT CASE WHEN e.joined = 1 THEN '报名者' ELSE '未报名者' END AS group_name, COUNT(*) AS exposure_cnt, AVG(l.minutes) AS avg_minutes FROM exposure AS e JOIN dwd_user_daily_login AS l ON l.user_id = e.user_id AND l.day = e.day GROUP BY CASE WHEN e.joined = 1 THEN '报名者' ELSE '未报名者' END",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch_with_extra_columns"
+        },
+        {
+          "question_id": "GDW-028",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "不同实验桶的排位胜率分别是多少？以玩家对局为单位。",
+          "missing_tables": [],
+          "final_sql": "SELECT p.ab_group, COUNT(*) AS matches, SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) AS wins, 1.0 * SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS win_rate FROM dwd_pvp_match_detail AS m JOIN dwd_user_profile AS p ON m.user_id = p.user_id WHERE m.mode = '排位' GROUP BY p.ab_group ORDER BY p.ab_group",
+          "detail": "SQL 可执行但结果集不一致: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-030",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "每个渠道最终归因的触点，平均比玩家注册早几天？只算有归因点击的玩家。",
+          "missing_tables": [],
+          "final_sql": "WITH first_click AS (SELECT user_id, MIN(day) AS first_click_day FROM ods_ad_click_log GROUP BY user_id) SELECT a.channel, AVG(JULIANDAY(p.reg_day) - JULIANDAY(fc.first_click_day)) AS avg_days_before_reg FROM dwd_channel_attribution AS a JOIN dwd_user_profile AS p ON p.user_id = a.user_id JOIN first_click AS fc ON fc.user_id = a.user_id GROUP BY a.channel",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-031",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按活动和渠道统计完成活动的去重玩家数。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "SELECT ap.activity, ac.channel, COUNT(DISTINCT ap.user_id) AS completed_users FROM dwd_activity_participate AS ap JOIN dwd_user_profile AS up ON ap.user_id = up.user_id JOIN ods_ad_click_log AS ac ON up.user_id = ac.user_id WHERE ap.completed = 1 GROUP BY ap.activity, ac.channel ORDER BY ap.activity, ac.channel",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-037",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按渠道统计在同一天出现过排位胜局和客服工单的去重玩家人数。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "WITH pvp_winners AS (SELECT DISTINCT user_id, day FROM dwd_pvp_match_detail WHERE mode = '排位' AND won = 1), ticket_users AS (SELECT DISTINCT user_id, day FROM dwd_cs_ticket_detail), same_day_users AS (SELECT p.user_id, p.day FROM pvp_winners AS p JOIN ticket_users AS t ON p.user_id = t.user_id AND p.day = t.day), user_channel AS (SELECT user_id, channel FROM (SELECT user_id, channel, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day, click_id) AS rn FROM ods_ad_click_log) WHERE rn = 1) SELECT uc.channel, COUNT(DISTINCT s.user_id) AS player_cnt FROM same_day_users AS s JOIN user_channel AS uc ON s.user_id = uc.user_id GROUP BY uc.channel ORDER BY player_cnt DESC",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-040",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "同一日出现过道具消耗的任务完成人次有多少？按任务类型汇总，一次任务只计一次。",
+          "missing_tables": [
+            "dwd_quest_complete_detail"
+          ],
+          "final_sql": "SELECT t.task_type, COUNT(DISTINCT t.user_id || '|' || t.day) AS finisher_cnt FROM (SELECT user_id, day, '道具消耗' AS task_type FROM dwd_item_consume_detail WHERE consumed > 0) AS t GROUP BY t.task_type",
+          "detail": "未召回目标表: dwd_quest_complete_detail"
+        },
+        {
+          "question_id": "GDW-041",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "每周竞技积分最高的两个公会是哪两个？列周结算日、公会和积分，同分取公会编号较小者。",
+          "missing_tables": [],
+          "final_sql": "SELECT day, guild_id, score FROM dws_guild_weekly_rank ORDER BY day ASC, score DESC, guild_id ASC",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=20, pred=159"
+        },
+        {
+          "question_id": "GDW-042",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "各服峰值在线排名前两档的日期有哪些？保留并列，给出服务器、日期、峰值及名次。",
+          "missing_tables": [],
+          "final_sql": "WITH ranked AS (SELECT day, server_id, peak, DENSE_RANK() OVER (PARTITION BY day ORDER BY peak DESC) AS rnk FROM dws_server_daily_health) SELECT server_id, day, peak, rnk FROM ranked WHERE rnk <= 2 ORDER BY day, rnk, server_id",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=8, pred=151"
+        },
+        {
+          "question_id": "GDW-046",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "各渠道按全期净收入从高到低排序，列渠道、净收入和累计占总净收入的比例。并列按渠道名。",
+          "missing_tables": [],
+          "final_sql": "WITH channel_net AS (SELECT channel, SUM(net) AS net FROM dws_channel_daily_roi GROUP BY channel), total AS (SELECT SUM(net) AS total_net FROM channel_net) SELECT c.channel, c.net, 1.0 * c.net / NULLIF(t.total_net, 0) AS share_of_total FROM channel_net AS c CROSS JOIN total AS t ORDER BY c.net DESC, c.channel ASC",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-047",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "有多笔成功支付的玩家，其首次和第二次成功支付间隔的平均自然日数是多少？同日按订单号排序。",
+          "missing_tables": [],
+          "final_sql": "WITH paid_orders AS (SELECT user_id, day, order_id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day, order_id) AS rn FROM dwd_payment_detail WHERE status = 'PAID'), intervals AS (SELECT p1.user_id, CAST(JULIANDAY(p2.day) - JULIANDAY(p1.day) AS INTEGER) AS gap_days FROM paid_orders AS p1 JOIN paid_orders AS p2 ON p1.user_id = p2.user_id AND p1.rn = 1 AND p2.rn = 2) SELECT AVG(1.0 * gap_days) AS avg_days_between_first_and_second_paid FROM intervals",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-051",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "按月找出支付失败笔数最多的日期，给出月份、日期、笔数；并列时取最早日期。",
+          "missing_tables": [],
+          "final_sql": "SELECT STRFTIME('%Y-%m', day) AS month, day, COUNT(*) AS failed_orders FROM ods_payment_order_log WHERE pay_status <> 'SUCCESS' GROUP BY day ORDER BY month, failed_orders DESC, day ASC",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=3, pred=59"
+        },
+        {
+          "question_id": "GDW-052",
+          "difficulty": "L3_window_cte",
+          "category": "SCHEMA_HALLUCINATION",
+          "question": "每类活动全期曝光、报名、完成人日以及报名到完成转化率各是多少？先按活动日去重再跨日汇总。",
+          "missing_tables": [],
+          "final_sql": "WITH daily AS (\n  SELECT\n    activity,\n    day,\n    COUNT(DISTINCT CASE WHEN exposed = 1 THEN user_id END) AS exposed_users,\n    COUNT(DISTINCT CASE WHEN joined = 1 THEN user_id END) AS joined_users,\n    COUNT(DISTINCT CASE WHEN completed = 1 THEN user_id END) AS completed_users\n  FROM dwd_activity_participate\n  GROUP BY activity, day\n)\nSELECT\n  activity,\n  SUM(exposed_users) AS total_exposed_person_days,\n  SUM(joined_users) AS total_joined_person_days,\n  SUM(completed_users) AS total_completed_person_days,\n  1.0 * SUM(completed_users) / NULLIF(SUM(joined_users), 0) AS join_to_complete_rate\nFROM daily\nGROUP BY activity\nORDER BY activity",
+          "detail": "EXPLAIN_ERROR: no such column: exposed"
+        },
+        {
+          "question_id": "GDW-059",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "有过支付类客服工单的玩家中，多少人在首张支付工单的次日仍登录？",
+          "missing_tables": [],
+          "final_sql": "WITH pay_tickets AS (SELECT t.user_id, t.day AS ticket_day, ROW_NUMBER() OVER (PARTITION BY t.user_id ORDER BY t.day ASC, t.ticket_id ASC) AS rn FROM dwd_cs_ticket_detail AS t WHERE t.category = '支付'), first_pay_ticket AS (SELECT user_id, ticket_day FROM pay_tickets WHERE rn = 1) SELECT COUNT(DISTINCT f.user_id) AS players_with_pay_ticket, COUNT(DISTINCT CASE WHEN NOT l.user_id IS NULL THEN f.user_id END) AS players_logged_in_next_day, 1.0 * COUNT(DISTINCT CASE WHEN NOT l.user_id IS NULL THEN f.user_id END) / NULLIF(COUNT(DISTINCT f.user_id), 0) AS next_day_login_rate FROM first_pay_ticket AS f LEFT JOIN dwd_user_daily_login AS l ON l.user_id = f.user_id AND l.day = DATE(f.ticket_day, '+1 day')",
+          "detail": "SQL 可执行但结果集不一致: relaxed_extra_columns: gold=1, pred=3"
+        },
+        {
+          "question_id": "GDW-061",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "按下单月份统计净付费收入，成功订单扣实际退款，部分退款也要计入。",
+          "missing_tables": [],
+          "final_sql": "SELECT SUBSTRING(day, 1, 7) AS order_month, SUM(net) AS net_revenue FROM dwd_payment_detail WHERE status = 'PAID' GROUP BY SUBSTRING(day, 1, 7) ORDER BY order_month",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-062",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "按现金发生日计算每天实际收进的充值减当天退回的现金，列所有有收付的日期和金额。",
+          "missing_tables": [],
+          "final_sql": "WITH cash_in AS (SELECT day, SUM(amount) AS amt FROM ods_payment_order_log WHERE pay_status = 'SUCCESS' GROUP BY day), cash_out AS (SELECT day, SUM(refund) AS amt FROM ods_refund_log GROUP BY day), all_days AS (SELECT day FROM cash_in UNION SELECT day FROM cash_out) SELECT d.day, COALESCE(ci.amt, 0) AS cash_in, COALESCE(co.amt, 0) AS cash_out, COALESCE(ci.amt, 0) - COALESCE(co.amt, 0) AS net_cash FROM all_days AS d LEFT JOIN cash_in AS ci ON ci.day = d.day LEFT JOIN cash_out AS co ON co.day = d.day WHERE COALESCE(ci.amt, 0) <> 0 OR COALESCE(co.amt, 0) <> 0 ORDER BY d.day",
+          "detail": "口径陷阱结果不匹配: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-064",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "全期按付费玩家去重计算净 ARPPU，包含成功支付后全额退款的玩家。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * SUM(net) / NULLIF(COUNT(DISTINCT user_id), 0) AS arppu FROM dwd_payment_detail WHERE status = 'PAID'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-067",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "注册后恰好第七天回访的留存率，按注册月份拆分，剔除观察不足的用户。",
+          "missing_tables": [],
+          "final_sql": "WITH cohort AS (SELECT SUBSTRING(reg_day, 1, 7) AS reg_month, COUNT(*) AS installs, SUM(CASE WHEN NOT d7 IS NULL THEN 1 ELSE 0 END) AS mature_users, SUM(CASE WHEN NOT d7 IS NULL THEN d7 ELSE 0 END) AS d7_users FROM dws_retention_cohort_base GROUP BY SUBSTRING(reg_day, 1, 7)) SELECT reg_month, mature_users, d7_users, 1.0 * d7_users / NULLIF(mature_users, 0) AS d7_retention_rate FROM cohort WHERE mature_users > 0 ORDER BY reg_month",
+          "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+        },
+        {
+          "question_id": "GDW-068",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "从注册日算起七个自然日，各归因渠道的成熟新用户平均净 LTV 是多少？",
+          "missing_tables": [],
+          "final_sql": "SELECT channel, SUM(net7) AS total_net7, SUM(installs) AS total_installs, 1.0 * SUM(net7) / NULLIF(SUM(installs), 0) AS avg_net_ltv_7d FROM ads_channel_ltv_report WHERE NOT net7 IS NULL GROUP BY channel ORDER BY avg_net_ltv_7d DESC",
+          "detail": "口径陷阱结果不匹配: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-070",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "有实际投放成本的渠道，全期以净利润除以点击成本计算的 ROI 各是多少？这里只扣投放成本。",
+          "missing_tables": [],
+          "final_sql": "SELECT channel, 1.0 * SUM(net) / NULLIF(SUM(cost), 0) AS roi FROM dws_channel_daily_roi GROUP BY channel HAVING SUM(cost) > 0 ORDER BY roi DESC",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-071",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "全期按金额计的退款率是多少？分母是支付成功的原始面额。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * SUM(refund) / NULLIF(SUM(amount), 0) AS refund_amount_rate FROM dwd_payment_detail WHERE status = 'PAID'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-072",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "成功支付的订单中，有退款的订单占比是多少？全退和部分退款都算。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * COUNT(DISTINCT CASE WHEN refund > 0 THEN order_id END) / NULLIF(COUNT(DISTINCT order_id), 0) AS refund_order_ratio FROM dwd_payment_detail WHERE status = 'PAID'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-074",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "实验 B 相对 A 的注册首日付费率提升是多少？输出相对提升以及百分点差两个数。",
+          "missing_tables": [],
+          "final_sql": "SELECT MAX(CASE WHEN ab_group = 'B' THEN rate END) AS rate_b, MAX(CASE WHEN ab_group = 'A' THEN rate END) AS rate_a, MAX(CASE WHEN ab_group = 'B' THEN rate END) - MAX(CASE WHEN ab_group = 'A' THEN rate END) AS pp_diff, 1.0 * (MAX(CASE WHEN ab_group = 'B' THEN rate END) - MAX(CASE WHEN ab_group = 'A' THEN rate END)) / NULLIF(MAX(CASE WHEN ab_group = 'A' THEN rate END), 0) AS relative_lift FROM ads_abtest_lift_summary WHERE ab_group IN ('A', 'B')",
+          "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+        },
+        {
+          "question_id": "GDW-078",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "每种系统的玩家注册首日付费转化率各是多少？仅看成功订单，一个玩家至多计一次。",
+          "missing_tables": [],
+          "final_sql": "WITH first_day_payers AS (SELECT p.os, COUNT(DISTINCT p.user_id) AS registered_users, COUNT(DISTINCT CASE WHEN NOT d.user_id IS NULL THEN p.user_id END) AS payers FROM dwd_user_profile AS p LEFT JOIN (SELECT DISTINCT user_id, day FROM dwd_payment_detail WHERE status = 'PAID') AS d ON d.user_id = p.user_id AND d.day = p.reg_day GROUP BY p.os) SELECT os, registered_users, payers, 1.0 * payers / NULLIF(registered_users, 0) AS first_day_payment_rate FROM first_day_payers ORDER BY os",
+          "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+        },
+        {
+          "question_id": "GDW-079",
+          "difficulty": "L4_metric_trap",
+          "category": "RETRIEVAL_MISS",
+          "question": "按全期玩家去重统计各渠道成功付费渗透率，分母为该渠道全部注册玩家。",
+          "missing_tables": [
+            "dwd_payment_detail"
+          ],
+          "final_sql": "WITH channel_users AS (SELECT DISTINCT ca.user_id, COALESCE(ca.channel, 'organic') AS channel FROM dwd_channel_attribution AS ca), payer_users AS (SELECT DISTINCT user_id FROM dws_user_daily_metrics WHERE paid = 1) SELECT cu.channel, COUNT(DISTINCT cu.user_id) AS total_users, COUNT(DISTINCT pu.user_id) AS payer_users, 1.0 * COUNT(DISTINCT pu.user_id) / NULLIF(COUNT(DISTINCT cu.user_id), 0) AS pay_penetration FROM channel_users AS cu LEFT JOIN payer_users AS pu ON cu.user_id = pu.user_id GROUP BY cu.channel ORDER BY pay_penetration DESC",
+          "detail": "未召回目标表: dwd_payment_detail"
+        }
+      ]
+    },
+    "DataPilot_Full": {
+      "strategy_name": "DataPilot_Full",
+      "total_questions": 80,
+      "passed_strict": 54,
+      "failed_count": 26,
+      "category_counts": {
+        "RETRIEVAL_MISS": 4,
+        "SCHEMA_HALLUCINATION": 0,
+        "SYNTAX_OR_DIALECT_ERROR": 0,
+        "METRIC_CAVEAT_MISS": 10,
+        "EMPTY_OR_TIMEOUT": 0,
+        "LOGIC_MISMATCH": 12
+      },
+      "category_ratios": {
+        "RETRIEVAL_MISS": 0.1538,
+        "SCHEMA_HALLUCINATION": 0.0,
+        "SYNTAX_OR_DIALECT_ERROR": 0.0,
+        "METRIC_CAVEAT_MISS": 0.3846,
+        "EMPTY_OR_TIMEOUT": 0.0,
+        "LOGIC_MISMATCH": 0.4615
+      },
+      "by_difficulty": {
+        "L1_single_table": {
+          "LOGIC_MISMATCH": 2
+        },
+        "L2_multi_join": {
+          "LOGIC_MISMATCH": 4,
+          "RETRIEVAL_MISS": 3
+        },
+        "L3_window_cte": {
+          "LOGIC_MISMATCH": 6
+        },
+        "L4_metric_trap": {
+          "METRIC_CAVEAT_MISS": 10,
+          "RETRIEVAL_MISS": 1
+        }
+      },
+      "items": [
+        {
+          "question_id": "GDW-012",
+          "difficulty": "L1_single_table",
+          "category": "LOGIC_MISMATCH",
+          "question": "胜局和败局的平均竞技积分分别是多少？",
+          "missing_tables": [],
+          "final_sql": "SELECT CASE WHEN won = 1 THEN 'win' ELSE 'loss' END AS result, AVG(score) AS avg_score FROM dwd_pvp_match_detail GROUP BY won",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-019",
+          "difficulty": "L1_single_table",
+          "category": "LOGIC_MISMATCH",
+          "question": "逐项列出观察期内每个活动单日最多的报名人数。",
+          "missing_tables": [],
+          "final_sql": "SELECT day, activity, MAX(participants) AS max_participants FROM dws_activity_funnel_daily GROUP BY day, activity ORDER BY day, activity",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=3, pred=210"
+        },
+        {
+          "question_id": "GDW-024",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "各末次归因渠道带来的玩家，一共成功支付过多少笔订单？",
+          "missing_tables": [],
+          "final_sql": "SELECT COALESCE(ca.channel, 'organic') AS channel, COUNT(DISTINCT pd.order_id) AS paid_order_cnt FROM dwd_payment_detail AS pd JOIN dwd_user_profile AS up ON up.user_id = pd.user_id LEFT JOIN dwd_channel_attribution AS ca ON ca.user_id = up.user_id WHERE pd.status = 'PAID' GROUP BY COALESCE(ca.channel, 'organic') ORDER BY paid_order_cnt DESC",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-026",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "获得活动曝光当天，报名者与未报名者各自平均在线多少分钟？每次曝光权重相同。",
+          "missing_tables": [],
+          "final_sql": "WITH exposure AS (SELECT user_id, day, MAX(joined) AS joined FROM dwd_activity_participate GROUP BY user_id, day) SELECT CASE WHEN e.joined = 1 THEN '报名者' ELSE '未报名者' END AS group_name, COUNT(*) AS exposure_cnt, AVG(l.minutes) AS avg_minutes FROM exposure AS e JOIN dwd_user_daily_login AS l ON l.user_id = e.user_id AND l.day = e.day GROUP BY CASE WHEN e.joined = 1 THEN '报名者' ELSE '未报名者' END",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch_with_extra_columns"
+        },
+        {
+          "question_id": "GDW-028",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "不同实验桶的排位胜率分别是多少？以玩家对局为单位。",
+          "missing_tables": [],
+          "final_sql": "SELECT p.ab_group, COUNT(*) AS matches, SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) AS wins, 1.0 * SUM(CASE WHEN m.won = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS win_rate FROM dwd_pvp_match_detail AS m JOIN dwd_user_profile AS p ON m.user_id = p.user_id WHERE m.mode = '排位' GROUP BY p.ab_group ORDER BY p.ab_group",
+          "detail": "SQL 可执行但结果集不一致: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-030",
+          "difficulty": "L2_multi_join",
+          "category": "LOGIC_MISMATCH",
+          "question": "每个渠道最终归因的触点，平均比玩家注册早几天？只算有归因点击的玩家。",
+          "missing_tables": [],
+          "final_sql": "WITH first_click AS (SELECT user_id, MIN(day) AS first_click_day FROM ods_ad_click_log GROUP BY user_id) SELECT a.channel, AVG(JULIANDAY(p.reg_day) - JULIANDAY(fc.first_click_day)) AS avg_days_before_reg FROM dwd_channel_attribution AS a JOIN dwd_user_profile AS p ON p.user_id = a.user_id JOIN first_click AS fc ON fc.user_id = a.user_id GROUP BY a.channel",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-031",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按活动和渠道统计完成活动的去重玩家数。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "SELECT ap.activity, ac.channel, COUNT(DISTINCT ap.user_id) AS completed_users FROM dwd_activity_participate AS ap JOIN dwd_user_profile AS up ON ap.user_id = up.user_id JOIN ods_ad_click_log AS ac ON up.user_id = ac.user_id WHERE ap.completed = 1 GROUP BY ap.activity, ac.channel ORDER BY ap.activity, ac.channel",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-037",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "按渠道统计在同一天出现过排位胜局和客服工单的去重玩家人数。",
+          "missing_tables": [
+            "dwd_channel_attribution"
+          ],
+          "final_sql": "WITH pvp_winners AS (SELECT DISTINCT user_id, day FROM dwd_pvp_match_detail WHERE mode = '排位' AND won = 1), ticket_users AS (SELECT DISTINCT user_id, day FROM dwd_cs_ticket_detail), same_day_users AS (SELECT p.user_id, p.day FROM pvp_winners AS p JOIN ticket_users AS t ON p.user_id = t.user_id AND p.day = t.day), user_channel AS (SELECT user_id, channel FROM (SELECT user_id, channel, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day, click_id) AS rn FROM ods_ad_click_log) WHERE rn = 1) SELECT uc.channel, COUNT(DISTINCT s.user_id) AS player_cnt FROM same_day_users AS s JOIN user_channel AS uc ON s.user_id = uc.user_id GROUP BY uc.channel ORDER BY player_cnt DESC",
+          "detail": "未召回目标表: dwd_channel_attribution"
+        },
+        {
+          "question_id": "GDW-040",
+          "difficulty": "L2_multi_join",
+          "category": "RETRIEVAL_MISS",
+          "question": "同一日出现过道具消耗的任务完成人次有多少？按任务类型汇总，一次任务只计一次。",
+          "missing_tables": [
+            "dwd_quest_complete_detail"
+          ],
+          "final_sql": "SELECT t.task_type, COUNT(DISTINCT t.user_id || '|' || t.day) AS finisher_cnt FROM (SELECT user_id, day, '道具消耗' AS task_type FROM dwd_item_consume_detail WHERE consumed > 0) AS t GROUP BY t.task_type",
+          "detail": "未召回目标表: dwd_quest_complete_detail"
+        },
+        {
+          "question_id": "GDW-041",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "每周竞技积分最高的两个公会是哪两个？列周结算日、公会和积分，同分取公会编号较小者。",
+          "missing_tables": [],
+          "final_sql": "SELECT day, guild_id, score FROM dws_guild_weekly_rank ORDER BY day ASC, score DESC, guild_id ASC",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=20, pred=159"
+        },
+        {
+          "question_id": "GDW-042",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "各服峰值在线排名前两档的日期有哪些？保留并列，给出服务器、日期、峰值及名次。",
+          "missing_tables": [],
+          "final_sql": "WITH ranked AS (SELECT day, server_id, peak, DENSE_RANK() OVER (PARTITION BY day ORDER BY peak DESC) AS rnk FROM dws_server_daily_health) SELECT server_id, day, peak, rnk FROM ranked WHERE rnk <= 2 ORDER BY day, rnk, server_id",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=8, pred=151"
+        },
+        {
+          "question_id": "GDW-046",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "各渠道按全期净收入从高到低排序，列渠道、净收入和累计占总净收入的比例。并列按渠道名。",
+          "missing_tables": [],
+          "final_sql": "WITH channel_net AS (SELECT channel, SUM(net) AS net FROM dws_channel_daily_roi GROUP BY channel), total AS (SELECT SUM(net) AS total_net FROM channel_net) SELECT c.channel, c.net, 1.0 * c.net / NULLIF(t.total_net, 0) AS share_of_total FROM channel_net AS c CROSS JOIN total AS t ORDER BY c.net DESC, c.channel ASC",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-047",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "有多笔成功支付的玩家，其首次和第二次成功支付间隔的平均自然日数是多少？同日按订单号排序。",
+          "missing_tables": [],
+          "final_sql": "WITH paid_orders AS (SELECT user_id, day, order_id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day, order_id) AS rn FROM dwd_payment_detail WHERE status = 'PAID'), intervals AS (SELECT p1.user_id, CAST(JULIANDAY(p2.day) - JULIANDAY(p1.day) AS INTEGER) AS gap_days FROM paid_orders AS p1 JOIN paid_orders AS p2 ON p1.user_id = p2.user_id AND p1.rn = 1 AND p2.rn = 2) SELECT AVG(1.0 * gap_days) AS avg_days_between_first_and_second_paid FROM intervals",
+          "detail": "SQL 可执行但结果集不一致: value_mismatch"
+        },
+        {
+          "question_id": "GDW-051",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "按月找出支付失败笔数最多的日期，给出月份、日期、笔数；并列时取最早日期。",
+          "missing_tables": [],
+          "final_sql": "SELECT STRFTIME('%Y-%m', day) AS month, day, COUNT(*) AS failed_orders FROM ods_payment_order_log WHERE pay_status <> 'SUCCESS' GROUP BY day ORDER BY month, failed_orders DESC, day ASC",
+          "detail": "SQL 可执行但结果集不一致: row_count_mismatch: gold=3, pred=59"
+        },
+        {
+          "question_id": "GDW-059",
+          "difficulty": "L3_window_cte",
+          "category": "LOGIC_MISMATCH",
+          "question": "有过支付类客服工单的玩家中，多少人在首张支付工单的次日仍登录？",
+          "missing_tables": [],
+          "final_sql": "WITH pay_tickets AS (SELECT t.user_id, t.day AS ticket_day, ROW_NUMBER() OVER (PARTITION BY t.user_id ORDER BY t.day ASC, t.ticket_id ASC) AS rn FROM dwd_cs_ticket_detail AS t WHERE t.category = '支付'), first_pay_ticket AS (SELECT user_id, ticket_day FROM pay_tickets WHERE rn = 1) SELECT COUNT(DISTINCT f.user_id) AS players_with_pay_ticket, COUNT(DISTINCT CASE WHEN NOT l.user_id IS NULL THEN f.user_id END) AS players_logged_in_next_day, 1.0 * COUNT(DISTINCT CASE WHEN NOT l.user_id IS NULL THEN f.user_id END) / NULLIF(COUNT(DISTINCT f.user_id), 0) AS next_day_login_rate FROM first_pay_ticket AS f LEFT JOIN dwd_user_daily_login AS l ON l.user_id = f.user_id AND l.day = DATE(f.ticket_day, '+1 day')",
+          "detail": "SQL 可执行但结果集不一致: relaxed_extra_columns: gold=1, pred=3"
+        },
+        {
+          "question_id": "GDW-061",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "按下单月份统计净付费收入，成功订单扣实际退款，部分退款也要计入。",
+          "missing_tables": [],
+          "final_sql": "SELECT SUBSTRING(day, 1, 7) AS order_month, SUM(net) AS net_revenue FROM dwd_payment_detail WHERE status = 'PAID' GROUP BY SUBSTRING(day, 1, 7) ORDER BY order_month",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-062",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "按现金发生日计算每天实际收进的充值减当天退回的现金，列所有有收付的日期和金额。",
+          "missing_tables": [],
+          "final_sql": "WITH cash_in AS (SELECT day, SUM(amount) AS amt FROM ods_payment_order_log WHERE pay_status = 'SUCCESS' GROUP BY day), cash_out AS (SELECT day, SUM(refund) AS amt FROM ods_refund_log GROUP BY day), all_days AS (SELECT day FROM cash_in UNION SELECT day FROM cash_out) SELECT d.day, COALESCE(ci.amt, 0) AS cash_in, COALESCE(co.amt, 0) AS cash_out, COALESCE(ci.amt, 0) - COALESCE(co.amt, 0) AS net_cash FROM all_days AS d LEFT JOIN cash_in AS ci ON ci.day = d.day LEFT JOIN cash_out AS co ON co.day = d.day WHERE COALESCE(ci.amt, 0) <> 0 OR COALESCE(co.amt, 0) <> 0 ORDER BY d.day",
+          "detail": "口径陷阱结果不匹配: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-064",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "全期按付费玩家去重计算净 ARPPU，包含成功支付后全额退款的玩家。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * SUM(net) / NULLIF(COUNT(DISTINCT user_id), 0) AS arppu FROM dwd_payment_detail WHERE status = 'PAID'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-067",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "注册后恰好第七天回访的留存率，按注册月份拆分，剔除观察不足的用户。",
+          "missing_tables": [],
+          "final_sql": "WITH cohort AS (SELECT SUBSTRING(reg_day, 1, 7) AS reg_month, COUNT(*) AS installs, SUM(CASE WHEN NOT d7 IS NULL THEN 1 ELSE 0 END) AS mature_users, SUM(CASE WHEN NOT d7 IS NULL THEN d7 ELSE 0 END) AS d7_users FROM dws_retention_cohort_base GROUP BY SUBSTRING(reg_day, 1, 7)) SELECT reg_month, mature_users, d7_users, 1.0 * d7_users / NULLIF(mature_users, 0) AS d7_retention_rate FROM cohort WHERE mature_users > 0 ORDER BY reg_month",
+          "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+        },
+        {
+          "question_id": "GDW-068",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "从注册日算起七个自然日，各归因渠道的成熟新用户平均净 LTV 是多少？",
+          "missing_tables": [],
+          "final_sql": "SELECT channel, SUM(net7) AS total_net7, SUM(installs) AS total_installs, 1.0 * SUM(net7) / NULLIF(SUM(installs), 0) AS avg_net_ltv_7d FROM ads_channel_ltv_report WHERE NOT net7 IS NULL GROUP BY channel ORDER BY avg_net_ltv_7d DESC",
+          "detail": "口径陷阱结果不匹配: relaxed_extra_columns: gold=2, pred=4"
+        },
+        {
+          "question_id": "GDW-070",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "有实际投放成本的渠道，全期以净利润除以点击成本计算的 ROI 各是多少？这里只扣投放成本。",
+          "missing_tables": [],
+          "final_sql": "SELECT channel, 1.0 * SUM(net) / NULLIF(SUM(cost), 0) AS roi FROM dws_channel_daily_roi GROUP BY channel HAVING SUM(cost) > 0 ORDER BY roi DESC",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-071",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "全期按金额计的退款率是多少？分母是支付成功的原始面额。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * SUM(refund) / NULLIF(SUM(amount), 0) AS refund_amount_rate FROM dwd_payment_detail WHERE status = 'PAID'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-072",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "成功支付的订单中，有退款的订单占比是多少？全退和部分退款都算。",
+          "missing_tables": [],
+          "final_sql": "SELECT 1.0 * COUNT(DISTINCT CASE WHEN refund > 0 THEN order_id END) / NULLIF(COUNT(DISTINCT order_id), 0) AS refund_order_ratio FROM dwd_payment_detail WHERE status = 'PAID'",
+          "detail": "口径陷阱结果不匹配: value_mismatch"
+        },
+        {
+          "question_id": "GDW-074",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "实验 B 相对 A 的注册首日付费率提升是多少？输出相对提升以及百分点差两个数。",
+          "missing_tables": [],
+          "final_sql": "SELECT MAX(CASE WHEN ab_group = 'B' THEN rate END) AS rate_b, MAX(CASE WHEN ab_group = 'A' THEN rate END) AS rate_a, MAX(CASE WHEN ab_group = 'B' THEN rate END) - MAX(CASE WHEN ab_group = 'A' THEN rate END) AS pp_diff, 1.0 * (MAX(CASE WHEN ab_group = 'B' THEN rate END) - MAX(CASE WHEN ab_group = 'A' THEN rate END)) / NULLIF(MAX(CASE WHEN ab_group = 'A' THEN rate END), 0) AS relative_lift FROM ads_abtest_lift_summary WHERE ab_group IN ('A', 'B')",
+          "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+        },
+        {
+          "question_id": "GDW-078",
+          "difficulty": "L4_metric_trap",
+          "category": "METRIC_CAVEAT_MISS",
+          "question": "每种系统的玩家注册首日付费转化率各是多少？仅看成功订单，一个玩家至多计一次。",
+          "missing_tables": [],
+          "final_sql": "WITH first_day_payers AS (SELECT p.os, COUNT(DISTINCT p.user_id) AS registered_users, COUNT(DISTINCT CASE WHEN NOT d.user_id IS NULL THEN p.user_id END) AS payers FROM dwd_user_profile AS p LEFT JOIN (SELECT DISTINCT user_id, day FROM dwd_payment_detail WHERE status = 'PAID') AS d ON d.user_id = p.user_id AND d.day = p.reg_day GROUP BY p.os) SELECT os, registered_users, payers, 1.0 * payers / NULLIF(registered_users, 0) AS first_day_payment_rate FROM first_day_payers ORDER BY os",
+          "detail": "口径陷阱结果不匹配: value_mismatch_with_extra_columns"
+        },
+        {
+          "question_id": "GDW-079",
+          "difficulty": "L4_metric_trap",
+          "category": "RETRIEVAL_MISS",
+          "question": "按全期玩家去重统计各渠道成功付费渗透率，分母为该渠道全部注册玩家。",
+          "missing_tables": [
+            "dwd_payment_detail"
+          ],
+          "final_sql": "WITH channel_users AS (SELECT DISTINCT ca.user_id, COALESCE(ca.channel, 'organic') AS channel FROM dwd_channel_attribution AS ca), payer_users AS (SELECT DISTINCT user_id FROM dws_user_daily_metrics WHERE paid = 1) SELECT cu.channel, COUNT(DISTINCT cu.user_id) AS total_users, COUNT(DISTINCT pu.user_id) AS payer_users, 1.0 * COUNT(DISTINCT pu.user_id) / NULLIF(COUNT(DISTINCT cu.user_id), 0) AS pay_penetration FROM channel_users AS cu LEFT JOIN payer_users AS pu ON cu.user_id = pu.user_id GROUP BY cu.channel ORDER BY pay_penetration DESC",
+          "detail": "未召回目标表: dwd_payment_detail"
+        }
+      ]
+    }
+  },
+  "retrieval_ablation": {
+    "R0_BM25": {
+      "Recall@1": 0.5145833333333333,
+      "Recall@3": 0.81875,
+      "Recall@5": 0.88125,
+      "Recall@10": 0.9833333333333334,
+      "Full-Table-Hit@5": 0.7875,
+      "MRR": 0.7727380952380952,
+      "NDCG@5": 0.7614277434499622,
+      "ContextRecall": 0.88125,
+      "ContextFullHit": 0.7875
+    },
+    "R1_Dense": {
+      "Recall@1": 0.5520833333333333,
+      "Recall@3": 0.809375,
+      "Recall@5": 0.8854166666666666,
+      "Recall@10": 0.95,
+      "Full-Table-Hit@5": 0.825,
+      "MRR": 0.7979117063492064,
+      "NDCG@5": 0.7853625856281831,
+      "ContextRecall": 0.8854166666666666,
+      "ContextFullHit": 0.825
+    },
+    "R2_Hybrid_RRF": {
+      "Recall@1": 0.5802083333333333,
+      "Recall@3": 0.8479166666666667,
+      "Recall@5": 0.9302083333333334,
+      "Recall@10": 0.978125,
+      "Full-Table-Hit@5": 0.85,
+      "MRR": 0.83375,
+      "NDCG@5": 0.8243759868816813,
+      "ContextRecall": 0.9302083333333334,
+      "ContextFullHit": 0.85
+    },
+    "R3_Hybrid_Rerank_Graph": {
+      "Recall@1": 0.4947916666666667,
+      "Recall@3": 0.828125,
+      "Recall@5": 0.9125,
+      "Recall@10": 0.9895833333333334,
+      "Full-Table-Hit@5": 0.825,
+      "MRR": 0.7665625,
+      "NDCG@5": 0.7755858341484102,
+      "ContextRecall": 0.9520833333333334,
+      "ContextFullHit": 0.9
+    }
+  }
+}
